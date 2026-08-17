@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Cuentas de casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:#1F2523;
+  --ink-2:#5C6663;
+  --ink-3:#8C9491;
+  --paper:#EEEFEA;
+  --surface:#FFFFFF;
+  --line:#DCDED7;
+  --line-2:#E9EAE4;
+  --verde:#3A5A4C;      /* L */
+  --bronce:#8A6A45;     /* V */
+  --alerta:#A4472F;
+  --ok:#3A5A4C;
+  --serif:'Newsreader',Georgia,serif;
+  --sans:'Public Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:64px;
+}
+h1,h2,h3{margin:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:9px 10px;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,37,35,.08)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+
+/* encabezado */
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.head-in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:26px 0 18px}
+.marca h1{font-family:var(--serif);font-size:27px;letter-spacing:-.2px}
+.marca p{margin:2px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.mes-nav{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:13px}
+.mes-nav button{padding:6px 9px;border:1px solid var(--line);border-radius:2px;background:var(--surface);line-height:1}
+.mes-nav button:hover{border-color:var(--ink-2)}
+.mes-nav .etiqueta{min-width:112px;text-align:center;text-transform:uppercase;letter-spacing:.08em}
+
+/* pestañas */
+.pestanas{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-top:-1px}
+.pestanas button{padding:13px 0;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.pestanas button:hover{color:var(--ink-2)}
+.pestanas button.activa{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* acumulado de Martin */
+.acumulado{padding:30px 0 34px;border-bottom:1px solid var(--line)}
+.acumulado .lectura{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.acumulado .frase{font-family:var(--serif);font-size:23px;max-width:52%}
+.acumulado .cifra{font-family:var(--mono);font-size:34px;font-weight:500;letter-spacing:-1px;white-space:nowrap}
+.acumulado .cifra.rojo{color:var(--alerta)}
+.acumulado .pies{display:flex;gap:34px;margin-top:18px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.acumulado .pies b{display:block;font-family:var(--mono);font-size:16px;font-weight:500;color:var(--ink);margin-top:3px}
+
+.val.ingreso{color:var(--verde)}
+.val.ingreso::before{content:'+'}
+.val.gasto::before{content:'−'}
+.tipo{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:3px 7px;border:1px solid var(--line);border-radius:2px;color:var(--ink-2)}
+.tipo.ingreso{border-color:var(--verde);color:var(--verde)}
+
+.peaje{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);padding:12px 14px;margin-bottom:18px}
+.peaje label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.peaje input{width:auto}
+.peaje-valor{display:flex;align-items:baseline;gap:8px;padding-right:16px;border-right:1px solid var(--line)}
+.peaje-valor span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.peaje-valor b{font-family:var(--mono);font-size:17px;font-weight:500}
+.peaje-fecha label{display:block;margin-bottom:4px}
+.peaje .btn{margin-left:auto}
+
+/* balanza */
+.balanza{padding:30px 0 34px;border-bottom:1px solid var(--line)}
+.balanza .lectura{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.balanza .frase{font-family:var(--serif);font-size:23px;line-height:1.25;max-width:52%}
+.balanza .frase b{font-weight:500}
+.balanza .cifra{font-family:var(--mono);font-size:34px;font-weight:500;letter-spacing:-1px;white-space:nowrap}
+.viga{margin-top:20px}
+.viga-barra{position:relative;height:10px;background:var(--line-2);display:flex;overflow:hidden;border-radius:1px}
+.viga-barra span{display:block;height:100%;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.viga-l{background:var(--verde)}
+.viga-v{background:var(--bronce)}
+.viga-medio{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--ink);left:50%}
+.viga-pies{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--ink-2)}
+.viga-pies b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.punto{display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:1px}
+.punto.l{background:var(--verde)}
+.punto.v{background:var(--bronce)}
+
+/* secciones */
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+.sec-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.sec-cab h2{font-family:var(--serif);font-size:20px}
+.sec-cab .accion{font-size:13px;font-weight:600;border-bottom:1px solid var(--ink-3);padding-bottom:1px}
+.sec-cab .accion:hover{border-color:var(--ink)}
+.sec-nota{font-size:13px;color:var(--ink-2);margin:0 0 18px}
+
+/* lista */
+.fila{display:grid;grid-template-columns:22px 1fr auto auto 26px;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line-2)}
+.fila:first-child{border-top:none}
+.fila .nom{font-weight:600;font-size:14.5px}
+.fila .det{font-size:12px;color:var(--ink-3);margin-top:1px}
+.fila .val{font-family:var(--mono);font-size:14px;font-weight:500;text-align:right}
+.fila .quien{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:3px 7px;border:1px solid var(--line);border-radius:2px;color:var(--ink-2)}
+.fila .quien.l{border-color:var(--verde);color:var(--verde)}
+.fila .quien.v{border-color:var(--bronce);color:var(--bronce)}
+.fila .quitar{color:var(--ink-3);font-size:15px;line-height:1;padding:4px;justify-self:end}
+.fila .quitar:hover{color:var(--alerta)}
+.fila.saldada .nom,.fila.saldada .val{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+
+.marca-caja{width:20px;height:20px;border:1.5px solid var(--ink-3);border-radius:2px;display:grid;place-items:center;transition:.15s;background:var(--surface)}
+.marca-caja:hover{border-color:var(--ink)}
+.marca-caja svg{width:12px;height:12px;stroke:var(--surface);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:.18s}
+.marca-caja.on{background:var(--ok);border-color:var(--ok)}
+.marca-caja.on svg{opacity:1;transform:scale(1)}
+
+.estado{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.estado.vencido{color:var(--alerta)}
+.estado.pronto{color:var(--bronce)}
+.estado.ok{color:var(--ok)}
+
+.solo-movil{display:none}
+.det-l{color:var(--verde);font-weight:600}
+.det-v{color:var(--bronce);font-weight:600}
+.vacio{font-size:13.5px;color:var(--ink-3);padding:14px 0;font-style:italic;font-family:var(--serif)}
+
+/* totales de sección */
+.subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--ink);font-size:13px}
+.subtotal .cifras{display:flex;gap:20px;font-family:var(--mono);font-size:13px}
+.subtotal .cifras i{font-style:normal;color:var(--ink-3);margin-right:6px}
+
+/* formulario */
+.form{background:var(--surface);border:1px solid var(--line);padding:16px;margin:14px 0 18px}
+.form .rej{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+.form .pie{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-size:13.5px;font-weight:600;border-radius:2px}
+.btn:hover{background:#2E3634}
+.btn.plano{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.plano:hover{background:transparent;border-color:var(--ink)}
+
+/* pie */
+footer{padding:26px 0 40px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
+
+/* barra fija móvil */
+.fija{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 20px;display:none;justify-content:space-between;align-items:center;z-index:20}
+.fija .t{font-size:12px;color:var(--ink-2)}
+.fija .c{font-family:var(--mono);font-size:17px;font-weight:500}
+
+/* diálogo */
+.velo{position:fixed;inset:0;background:rgba(31,37,35,.4);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.velo.on{display:flex}
+.dialogo{background:var(--surface);border:1px solid var(--line);max-width:400px;width:100%;padding:24px}
+.dialogo h3{font-family:var(--serif);font-size:19px;margin-bottom:8px}
+.dialogo p{margin:0 0 18px;font-size:14px;color:var(--ink-2)}
+.dialogo .pie{display:flex;gap:10px;justify-content:flex-end}
+
+.oculto{display:none !important}
+
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  .head-in{flex-direction:column;align-items:flex-start;gap:14px}
+  .balanza .frase,.acumulado .frase{max-width:100%;font-size:20px}
+  .balanza .cifra,.acumulado .cifra{font-size:30px}
+  .pestanas{gap:20px}
+  .peaje .btn{margin-left:0;width:100%}
+  .peaje{gap:10px}
+  .peaje-valor{width:100%;border-right:none;border-bottom:1px solid var(--line);padding:0 0 10px}
+  .peaje-fecha{width:100%}
+  .peaje input{width:100%}
+  .fila{grid-template-columns:22px 1fr auto 24px;row-gap:0}
+  .fila .quien,.fila .tipo{display:none}
+  .solo-movil{display:inline}
+  .fila .val{white-space:nowrap}
+  .form .rej{grid-template-columns:1fr}
+  body{padding-bottom:76px}
+  .fija{display:flex}
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#ECEDE7;
+    --ink-2:#A8B0AC;
+    --ink-3:#7C8480;
+    --paper:#171A19;
+    --surface:#202422;
+    --line:#333B38;
+    --line-2:#2A302E;
+    --verde:#8FBFA6;
+    --bronce:#D2A874;
+    --alerta:#E28C6E;
+    --ok:#8FBFA6;
+  }
+  .btn{background:var(--ink);color:#171A19;border-color:var(--ink)}
+  .btn:hover{background:#FFFFFF}
+  .btn.plano{background:transparent;color:var(--ink)}
+  .marca-caja svg{stroke:#171A19}
+  .velo{background:rgba(0,0,0,.6)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-in">
+    <div class="marca">
+      <h1>Cuentas de casa</h1>
+      <p>Lorena &amp; Viejito · mitad y mitad</p>
+    </div>
+    <div class="mes-nav">
+      <button id="mes-atras" aria-label="Mes anterior">←</button>
+      <span class="etiqueta" id="mes-etiqueta"></span>
+      <button id="mes-adelante" aria-label="Mes siguiente">→</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="pestanas">
+      <button class="activa" data-vista="casa">Casa</button>
+      <button data-vista="martin">Martin</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div id="vista-casa">
+
+  <div class="balanza">
+    <div class="lectura">
+      <div class="frase" id="frase"></div>
+      <div class="cifra" id="cifra"></div>
+    </div>
+    <div class="viga">
+      <div class="viga-barra">
+        <span class="viga-l" id="viga-l" style="width:50%"></span>
+        <span class="viga-v" id="viga-v" style="width:50%"></span>
+        <i class="viga-medio"></i>
+      </div>
+      <div class="viga-pies">
+        <div><span class="punto l"></span>Lorena puso <b id="pie-l">$0</b></div>
+        <div>Viejito puso <b id="pie-v">$0</b><span class="punto v" style="margin:0 0 0 6px"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECURRENTES -->
+  <section>
+    <div class="sec-cab">
+      <h2>Fijos del mes</h2>
+      <button class="accion" id="abrir-fijo">Agregar fijo</button>
+    </div>
+    <p class="sec-nota">Servicios, administración, suscripciones. Se marcan cuando quedan pagados y ahí entran a la cuenta del mes.</p>
+
+    <div class="form oculto" id="form-fijo">
+      <div class="rej">
+        <div><label for="f-nom">Concepto</label><input id="f-nom" placeholder="Administración"></div>
+        <div><label for="f-val">Valor</label><input id="f-val" type="number" inputmode="numeric" placeholder="285000"></div>
+      </div>
+      <div class="rej">
+        <div><label for="f-dia">Vence el día</label><input id="f-dia" type="number" min="1" max="31" placeholder="5"></div>
+        <div><label for="f-quien">Lo paga</label><select id="f-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
+      </div>
+      <div class="pie">
+        <button class="btn plano" id="f-cancelar">Cancelar</button>
+        <button class="btn" id="f-guardar">Guardar fijo</button>
+      </div>
+    </div>
+
+    <div id="lista-fijos"></div>
+    <div class="subtotal">
+      <span>Pagado este mes</span>
+      <div class="cifras"><span><i>Lorena</i><b id="fijo-l">$0</b></span><span><i>Viejito</i><b id="fijo-v">$0</b></span></div>
+    </div>
+  </section>
+
+  <!-- PUNTUALES -->
+  <section>
+    <div class="sec-cab">
+      <h2>Gastos del mes</h2>
+      <button class="accion" id="abrir-gasto">Agregar gasto</button>
+    </div>
+    <p class="sec-nota">Mercado, salidas, lo que caiga. Cada uno queda a nombre de quien lo pagó.</p>
+
+    <div class="form oculto" id="form-gasto">
+      <div class="rej">
+        <div><label for="g-nom">Concepto</label><input id="g-nom" placeholder="Mercado"></div>
+        <div><label for="g-val">Valor</label><input id="g-val" type="number" inputmode="numeric" placeholder="180000"></div>
+      </div>
+      <div class="rej">
+        <div><label for="g-fecha">Fecha</label><input id="g-fecha" type="date"></div>
+        <div><label for="g-quien">Lo pagó</label><select id="g-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
+      </div>
+      <div class="pie">
+        <button class="btn plano" id="g-cancelar">Cancelar</button>
+        <button class="btn" id="g-guardar">Guardar gasto</button>
+      </div>
+    </div>
+
+    <div id="lista-gastos"></div>
+    <div class="subtotal">
+      <span>Total del mes</span>
+      <div class="cifras"><span><i>Lorena</i><b id="gasto-l">$0</b></span><span><i>Viejito</i><b id="gasto-v">$0</b></span></div>
+    </div>
+  </section>
+
+  </div><!-- /vista-casa -->
+
+  <div id="vista-martin" class="oculto">
+    <div class="acumulado">
+      <div class="lectura">
+        <div class="frase" id="m-frase"></div>
+        <div class="cifra" id="m-cifra"></div>
+      </div>
+      <div class="pies">
+        <div>Ingresos<b id="m-ingresos">$0</b></div>
+        <div>Gastos<b id="m-gastos">$0</b></div>
+        <div>Movimientos<b id="m-conteo">0</b></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-cab">
+        <h2>Cuenta del carro</h2>
+        <button class="accion" id="abrir-mov">Agregar movimiento</button>
+      </div>
+      <p class="sec-nota">Cuenta aparte de la casa. Todo lo que entra y sale por Martin, con su acumulado.</p>
+
+      <div class="peaje">
+        <div class="peaje-valor"><span>Peaje</span><b>$16.000</b></div>
+        <div class="peaje-fecha"><label for="m-peaje-fecha">Fecha del paso</label><input id="m-peaje-fecha" type="date"></div>
+        <button class="btn plano" id="m-cobrar-peaje">Registrar peaje</button>
+      </div>
+
+      <div class="form oculto" id="form-mov">
+        <div class="rej">
+          <div><label for="mv-nom">Concepto</label><input id="mv-nom" placeholder="Peaje Chusacá"></div>
+          <div><label for="mv-val">Valor</label><input id="mv-val" type="number" inputmode="numeric" placeholder="12000"></div>
+        </div>
+        <div class="rej">
+          <div><label for="mv-fecha">Fecha</label><input id="mv-fecha" type="date"></div>
+          <div><label for="mv-tipo">Tipo</label><select id="mv-tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
+        </div>
+        <div class="pie">
+          <button class="btn plano" id="mv-cancelar">Cancelar</button>
+          <button class="btn" id="mv-guardar">Guardar movimiento</button>
+        </div>
+      </div>
+
+      <div id="lista-martin"></div>
+      <div class="subtotal">
+        <span>Acumulado</span>
+        <div class="cifras"><span><i>Saldo</i><b id="m-saldo">$0</b></span></div>
+      </div>
+    </section>
+  </div><!-- /vista-martin -->
+
+  <footer>
+    <p>Los datos quedan guardados en este navegador. Descarga el respaldo si vas a cambiar de equipo.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn plano" id="btn-respaldo">Descargar respaldo</button>
+      <button class="btn plano" id="btn-saldar">Saldar cuentas</button>
+    </div>
+  </footer>
+</div>
+
+<div class="fija">
+  <span class="t" id="fija-t"></span>
+  <span class="c" id="fija-c"></span>
+</div>
+
+<div class="velo" id="velo">
+  <div class="dialogo" role="dialog" aria-modal="true">
+    <h3 id="d-titulo"></h3>
+    <p id="d-texto"></p>
+    <div class="pie">
+      <button class="btn plano" id="d-no">Cancelar</button>
+      <button class="btn" id="d-si">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const CLAVE='cuentas-casa-v2';
+const PEAJE=16000;
+const hoy=new Date();
+let cursor={a:hoy.getFullYear(),m:hoy.getMonth()};
+
+let D={fijos:[],gastos:[],martin:{movs:[]}};
+let vista='casa';
+
+/* ---------- almacenamiento ---------- */
+function guardar(){
+  try{localStorage.setItem(CLAVE,JSON.stringify(D));}catch(e){}
+  pintar();
+}
+function cargar(){
+  let g=null;
+  try{g=localStorage.getItem(CLAVE);}catch(e){}
+  if(g){ D=JSON.parse(g); if(!D.martin) D.martin={movs:[]}; return; }
+  D={
+    fijos:[
+      {id:1,nom:'Administración',val:285000,dia:5,quien:'L',pagos:{}},
+      {id:2,nom:'Energía',val:132000,dia:12,quien:'V',pagos:{}},
+      {id:3,nom:'Agua y alcantarillado',val:74000,dia:14,quien:'L',pagos:{}},
+      {id:4,nom:'Gas',val:38000,dia:18,quien:'V',pagos:{}},
+      {id:5,nom:'Internet y TV',val:119000,dia:20,quien:'L',pagos:{}},
+      {id:6,nom:'Netflix',val:26900,dia:24,quien:'V',pagos:{}}
+    ],
+    gastos:[
+      {id:11,nom:'Mercado del sábado',val:243000,fecha:isoDe(hoy,-4),quien:'L'},
+      {id:12,nom:'Cine y comida',val:96000,fecha:isoDe(hoy,-2),quien:'V'}
+    ],
+    martin:{movs:[
+      {id:21,nom:'Aporte del mes',val:400000,fecha:isoDe(hoy,-12),tipo:'ingreso'},
+      {id:22,nom:'Tanqueada',val:180000,fecha:isoDe(hoy,-9),tipo:'gasto'},
+      {id:23,nom:'Peaje',val:16000,fecha:isoDe(hoy,-9),tipo:'gasto'},
+      {id:24,nom:'Lavada',val:25000,fecha:isoDe(hoy,-3),tipo:'gasto'}
+    ]}
+  };
+  guardar();
+}
+function isoDe(base,dias){const d=new Date(base);d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10);}
+
+/* ---------- utilidades ---------- */
+const pesos=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const claveMes=()=>cursor.a+'-'+String(cursor.m+1).padStart(2,'0');
+const esMesActual=()=>cursor.a===hoy.getFullYear()&&cursor.m===hoy.getMonth();
+function gastosDelMes(){const k=claveMes();return D.gastos.filter(g=>g.fecha.slice(0,7)===k);}
+
+/* ---------- cálculo ---------- */
+function cuentas(){
+  const k=claveMes();
+  let l=0,v=0;
+  D.fijos.forEach(f=>{ if(f.pagos[k]){ f.quien==='L'?l+=f.val:v+=f.val; } });
+  const fijoL=l,fijoV=v;
+  let gl=0,gv=0;
+  gastosDelMes().forEach(g=>{ g.quien==='L'?gl+=g.val:gv+=g.val; });
+  l+=gl; v+=gv;
+  const total=l+v, mitad=total/2, difL=mitad-l;
+  return {l,v,total,mitad,difL,fijoL,fijoV,gastoL:gl,gastoV:gv};
+}
+
+/* ---------- pintar ---------- */
+function pintar(){
+  document.getElementById('mes-etiqueta').textContent=MESES[cursor.m].slice(0,3)+' '+cursor.a;
+  pintarBalanza();
+  pintarFijos();
+  pintarGastos();
+  pintarMartin();
+}
+
+function pintarBalanza(){
+  const c=cuentas();
+  const frase=document.getElementById('frase'), cifra=document.getElementById('cifra');
+  if(!c.total){
+    frase.innerHTML='Todavía no hay nada registrado en este mes.';
+    cifra.textContent='—';
+  }else if(Math.abs(c.difL)<500){
+    frase.innerHTML='Están <b>a mano</b>. Cada uno puso su mitad.';
+    cifra.textContent=pesos(0);
+  }else if(c.difL>0){
+    frase.innerHTML='<b>Lorena</b> le debe a Viejito';
+    cifra.textContent=pesos(c.difL);
+  }else{
+    frase.innerHTML='<b>Viejito</b> le debe a Lorena';
+    cifra.textContent=pesos(-c.difL);
+  }
+  const pl=c.total?c.l/c.total*100:50;
+  document.getElementById('viga-l').style.width=pl+'%';
+  document.getElementById('viga-v').style.width=(100-pl)+'%';
+  document.getElementById('pie-l').textContent=pesos(c.l);
+  document.getElementById('pie-v').textContent=pesos(c.v);
+  document.getElementById('fija-t').textContent=!c.total?'Sin movimientos':(Math.abs(c.difL)<500?'A mano':(c.difL>0?'Lorena debe':'Viejito debe'));
+  document.getElementById('fija-c').textContent=c.total?pesos(Math.abs(c.difL)):'—';
+}
+
+function estadoFijo(f){
+  const k=claveMes();
+  if(f.pagos[k]) return {clase:'ok',txt:'Pagado'};
+  if(!esMesActual()){
+    const pasado=cursor.a<hoy.getFullYear()||(cursor.a===hoy.getFullYear()&&cursor.m<hoy.getMonth());
+    return pasado?{clase:'vencido',txt:'Sin pagar'}:{clase:'',txt:'Vence el '+f.dia};
+  }
+  const dif=f.dia-hoy.getDate();
+  if(dif<0) return {clase:'vencido',txt:'Venció el '+f.dia};
+  if(dif===0) return {clase:'vencido',txt:'Vence hoy'};
+  if(dif<=5) return {clase:'pronto',txt:'Vence en '+dif+(dif===1?' día':' días')};
+  return {clase:'',txt:'Vence el '+f.dia};
+}
+
+const TIC='<svg viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>';
+
+function pintarFijos(){
+  const k=claveMes(), cont=document.getElementById('lista-fijos');
+  const orden=[...D.fijos].sort((a,b)=>a.dia-b.dia);
+  cont.innerHTML=orden.length?orden.map(f=>{
+    const e=estadoFijo(f), pagado=!!f.pagos[k];
+    return `<div class="fila ${pagado?'saldada':''}">
+      <button class="marca-caja ${pagado?'on':''}" data-fijo="${f.id}" role="checkbox" aria-checked="${pagado}" aria-label="Marcar ${f.nom} como pagado">${TIC}</button>
+      <div><div class="nom">${f.nom}</div><div class="det"><span class="estado ${e.clase}">${e.txt}</span><span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
+      <span class="quien ${f.quien==='L'?'l':'v'}">${f.quien==='L'?'LORENA':'VIEJITO'}</span>
+      <span class="val">${pesos(f.val)}</span>
+      <button class="quitar" data-borra-fijo="${f.id}" aria-label="Eliminar ${f.nom}">×</button>
+    </div>`;
+  }).join(''):'<p class="vacio">Agrega los fijos de la casa: administración, energía, agua, internet.</p>';
+  const c=cuentas();
+  document.getElementById('fijo-l').textContent=pesos(c.fijoL);
+  document.getElementById('fijo-v').textContent=pesos(c.fijoV);
+}
+
+function pintarGastos(){
+  const cont=document.getElementById('lista-gastos');
+  const lista=gastosDelMes().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  cont.innerHTML=lista.length?lista.map(g=>`<div class="fila">
+      <span></span>
+      <div><div class="nom">${g.nom}</div><div class="det">${(+g.fecha.slice(8,10))} de ${MESES[+g.fecha.slice(5,7)-1]}<span class="solo-movil"> · <span class="det-${g.quien==='L'?'l':'v'}">${g.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
+      <span class="quien ${g.quien==='L'?'l':'v'}">${g.quien==='L'?'LORENA':'VIEJITO'}</span>
+      <span class="val">${pesos(g.val)}</span>
+      <button class="quitar" data-borra-gasto="${g.id}" aria-label="Eliminar ${g.nom}">×</button>
+    </div>`).join(''):'<p class="vacio">Sin gastos sueltos en este mes.</p>';
+  const c=cuentas();
+  document.getElementById('gasto-l').textContent=pesos(c.gastoL);
+  document.getElementById('gasto-v').textContent=pesos(c.gastoV);
+}
+
+function cuentaMartin(){
+  const m=D.martin.movs;
+  const ing=m.filter(x=>x.tipo==='ingreso').reduce((a,b)=>a+b.val,0);
+  const gas=m.filter(x=>x.tipo==='gasto').reduce((a,b)=>a+b.val,0);
+  return {ing,gas,saldo:ing-gas,n:m.length};
+}
+
+function pintarMartin(){
+  const c=cuentaMartin();
+  const frase=document.getElementById('m-frase'), cifra=document.getElementById('m-cifra');
+  if(!c.n){ frase.textContent='La cuenta del carro está en ceros.'; cifra.textContent='—'; }
+  else if(c.saldo>=0){ frase.innerHTML='Queda <b>disponible</b> en la cuenta del carro'; cifra.textContent=pesos(c.saldo); }
+  else { frase.innerHTML='La cuenta del carro está <b>en rojo</b>'; cifra.textContent='−'+pesos(-c.saldo); }
+  cifra.classList.toggle('rojo',c.saldo<0);
+
+  document.getElementById('m-ingresos').textContent=pesos(c.ing);
+  document.getElementById('m-gastos').textContent=pesos(c.gas);
+  document.getElementById('m-conteo').textContent=c.n;
+  document.getElementById('m-saldo').textContent=(c.saldo<0?'−':'')+pesos(Math.abs(c.saldo));
+  const fp=document.getElementById('m-peaje-fecha');
+  if(!fp.value) fp.value=hoy.toISOString().slice(0,10);
+
+  const lista=[...D.martin.movs].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById('lista-martin').innerHTML=lista.length?lista.map(x=>`<div class="fila">
+      <span></span>
+      <div><div class="nom">${x.nom}</div><div class="det">${(+x.fecha.slice(8,10))} de ${MESES[+x.fecha.slice(5,7)-1]} de ${x.fecha.slice(0,4)}<span class="solo-movil"> · ${x.tipo==='ingreso'?'Ingreso':'Gasto'}</span></div></div>
+      <span class="tipo ${x.tipo}">${x.tipo==='ingreso'?'INGRESO':'GASTO'}</span>
+      <span class="val ${x.tipo}">${pesos(x.val)}</span>
+      <button class="quitar" data-borra-mov="${x.id}" aria-label="Eliminar ${x.nom}">×</button>
+    </div>`).join(''):'<p class="vacio">Sin movimientos todavía. Registra el primer peaje o aporte.</p>';
+}
+
+/* ---------- diálogo ---------- */
+let resolver=null;
+function preguntar(titulo,texto,confirmar){
+  document.getElementById('d-titulo').textContent=titulo;
+  document.getElementById('d-texto').textContent=texto;
+  document.getElementById('d-si').textContent=confirmar||'Confirmar';
+  document.getElementById('velo').classList.add('on');
+  return new Promise(r=>{resolver=r;});
+}
+document.getElementById('d-si').onclick=()=>{document.getElementById('velo').classList.remove('on');resolver&&resolver(true);};
+document.getElementById('d-no').onclick=()=>{document.getElementById('velo').classList.remove('on');resolver&&resolver(false);};
+
+/* ---------- eventos ---------- */
+document.getElementById('mes-atras').onclick=()=>{cursor.m--;if(cursor.m<0){cursor.m=11;cursor.a--;}pintar();};
+document.getElementById('mes-adelante').onclick=()=>{cursor.m++;if(cursor.m>11){cursor.m=0;cursor.a++;}pintar();};
+
+const mostrar=(id,si)=>document.getElementById(id).classList.toggle('oculto',!si);
+document.getElementById('abrir-fijo').onclick=()=>mostrar('form-fijo',true);
+document.getElementById('f-cancelar').onclick=()=>mostrar('form-fijo',false);
+document.getElementById('abrir-gasto').onclick=()=>{
+  document.getElementById('g-fecha').value=esMesActual()?hoy.toISOString().slice(0,10):claveMes()+'-01';
+  mostrar('form-gasto',true);
+};
+document.getElementById('g-cancelar').onclick=()=>mostrar('form-gasto',false);
+
+document.getElementById('f-guardar').onclick=async()=>{
+  const nom=document.getElementById('f-nom').value.trim();
+  const val=+document.getElementById('f-val').value;
+  const dia=+document.getElementById('f-dia').value;
+  if(!nom||!val||!dia){ await preguntar('Falta información','Escribe concepto, valor y el día en que vence.','Entendido'); return; }
+  D.fijos.push({id:Date.now(),nom,val,dia:Math.min(31,Math.max(1,dia)),quien:document.getElementById('f-quien').value,pagos:{}});
+  ['f-nom','f-val','f-dia'].forEach(i=>document.getElementById(i).value='');
+  mostrar('form-fijo',false); guardar();
+};
+
+document.getElementById('g-guardar').onclick=async()=>{
+  const nom=document.getElementById('g-nom').value.trim();
+  const val=+document.getElementById('g-val').value;
+  const fecha=document.getElementById('g-fecha').value||hoy.toISOString().slice(0,10);
+  if(!nom||!val){ await preguntar('Falta información','Escribe el concepto y el valor del gasto.','Entendido'); return; }
+  D.gastos.push({id:Date.now(),nom,val,fecha,quien:document.getElementById('g-quien').value});
+  ['g-nom','g-val'].forEach(i=>document.getElementById(i).value='');
+  mostrar('form-gasto',false); guardar();
+};
+
+document.getElementById('lista-fijos').addEventListener('click',async e=>{
+  const marca=e.target.closest('[data-fijo]');
+  if(marca){
+    const f=D.fijos.find(x=>x.id==marca.dataset.fijo), k=claveMes();
+    if(f.pagos[k]) delete f.pagos[k]; else f.pagos[k]=true;
+    guardar(); return;
+  }
+  const borra=e.target.closest('[data-borra-fijo]');
+  if(borra){
+    const f=D.fijos.find(x=>x.id==borra.dataset.borraFijo);
+    if(await preguntar('Eliminar fijo','Se borra "'+f.nom+'" y su historial de pagos de todos los meses.','Eliminar')){
+      D.fijos=D.fijos.filter(x=>x.id!=borra.dataset.borraFijo); guardar();
+    }
+  }
+});
+
+document.getElementById('lista-gastos').addEventListener('click',async e=>{
+  const borra=e.target.closest('[data-borra-gasto]');
+  if(!borra) return;
+  D.gastos=D.gastos.filter(x=>x.id!=borra.dataset.borraGasto); guardar();
+});
+
+document.getElementById('btn-saldar').onclick=async()=>{
+  const c=cuentas();
+  const texto=c.total?'Se borran los gastos de '+MESES[cursor.m]+' y se desmarcan los fijos de ese mes. El historial de otros meses queda igual.':'No hay nada registrado en este mes.';
+  if(await preguntar('Saldar '+MESES[cursor.m],texto,'Saldar')){
+    const k=claveMes();
+    D.gastos=D.gastos.filter(g=>g.fecha.slice(0,7)!==k);
+    D.fijos.forEach(f=>delete f.pagos[k]);
+    guardar();
+  }
+};
+
+document.getElementById('btn-respaldo').onclick=()=>{
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='cuentas-casa-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+};
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll('.pestanas button').forEach(b=>{
+  b.onclick=()=>{
+    vista=b.dataset.vista;
+    document.querySelectorAll('.pestanas button').forEach(x=>x.classList.toggle('activa',x===b));
+    document.getElementById('vista-casa').classList.toggle('oculto',vista!=='casa');
+    document.getElementById('vista-martin').classList.toggle('oculto',vista!=='martin');
+    document.querySelector('.mes-nav').classList.toggle('oculto',vista!=='casa');
+    document.querySelector('.fija').style.visibility=vista==='casa'?'visible':'hidden';
+    document.getElementById('btn-saldar').classList.toggle('oculto',vista!=='casa');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+
+/* ---------- Martin ---------- */
+document.getElementById('abrir-mov').onclick=()=>{
+  document.getElementById('mv-fecha').value=hoy.toISOString().slice(0,10);
+  mostrar('form-mov',true);
+};
+document.getElementById('mv-cancelar').onclick=()=>mostrar('form-mov',false);
+
+document.getElementById('mv-guardar').onclick=async()=>{
+  const nom=document.getElementById('mv-nom').value.trim();
+  const val=+document.getElementById('mv-val').value;
+  const fecha=document.getElementById('mv-fecha').value||hoy.toISOString().slice(0,10);
+  const tipo=document.getElementById('mv-tipo').value;
+  if(!nom||!val){ await preguntar('Falta información','Escribe el concepto y el valor del movimiento.','Entendido'); return; }
+  D.martin.movs.push({id:Date.now(),nom,val,fecha,tipo});
+  ['mv-nom','mv-val'].forEach(i=>document.getElementById(i).value='');
+  mostrar('form-mov',false); guardar();
+};
+
+document.getElementById('m-cobrar-peaje').onclick=()=>{
+  const fecha=document.getElementById('m-peaje-fecha').value||hoy.toISOString().slice(0,10);
+  D.martin.movs.push({id:Date.now(),nom:'Peaje',val:PEAJE,fecha,tipo:'gasto'});
+  guardar();
+};
+
+document.getElementById('lista-martin').addEventListener('click',e=>{
+  const b=e.target.closest('[data-borra-mov]');
+  if(!b) return;
+  D.martin.movs=D.martin.movs.filter(x=>x.id!=b.dataset.borraMov);
+  guardar();
+});
+
+cargar(); pintar();
+</script>
+</body>
+</html>
