@@ -49,6 +49,12 @@ input:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,37
 header{border-bottom:1px solid var(--line);background:var(--paper)}
 .head-in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:26px 0 18px}
 .marca h1{font-family:var(--serif);font-size:27px;letter-spacing:-.2px}
+.marca .sync{margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.marca .sync::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.marca .sync.ok::before{background:var(--verde)}
+.marca .sync.ok{color:var(--verde)}
+.marca .sync.mal::before{background:var(--alerta)}
+.marca .sync.mal{color:var(--alerta)}
 .marca p{margin:2px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .mes-nav{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:13px}
 .mes-nav button{padding:6px 9px;border:1px solid var(--line);border-radius:2px;background:var(--surface);line-height:1}
@@ -224,6 +230,8 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -232,6 +240,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
     <div class="marca">
       <h1>Cuentas de casa</h1>
       <p>Lorena &amp; Viejito · mitad y mitad</p>
+      <p class="sync" id="sync">Conectando…</p>
     </div>
     <div class="mes-nav">
       <button id="mes-atras" aria-label="Mes anterior">←</button>
@@ -420,6 +429,23 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
 </div>
 
 <script>
+/* ════════════════════════════════════════════════════════════
+   PEGA AQUÍ LA CONFIGURACIÓN DE FIREBASE
+   Reemplaza el bloque de abajo por el que te da Firebase.
+   Mientras esté vacío, el tablero funciona solo en este
+   dispositivo y no se comparte con nadie.
+   ════════════════════════════════════════════════════════════ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDH7ErGpq4RU9RptPorwlv6r22TueuB09E",
+  authDomain: "guachi-46fbe.firebaseapp.com",
+  databaseURL: "https://guachi-46fbe-default-rtdb.firebaseio.com",
+  projectId: "guachi-46fbe",
+  storageBucket: "guachi-46fbe.firebasestorage.app",
+  messagingSenderId: "454204748084",
+  appId: "1:454204748084:web:9db50b79d48b0b5fea3561"
+};
+/* ════════════════════════════════════════════════════════════ */
+
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const CLAVE='cuentas-casa-v2';
 const PEAJE=16000;
@@ -430,9 +456,48 @@ let D={fijos:[],gastos:[],martin:{movs:[]}};
 let vista='casa';
 
 /* ---------- almacenamiento ---------- */
+let refNube=null, aplicandoRemoto=false;
+
+function estadoSync(clase,txt){
+  const el=document.getElementById('sync');
+  el.className='sync '+clase; el.textContent=txt;
+}
+
 function guardar(){
   try{localStorage.setItem(CLAVE,JSON.stringify(D));}catch(e){}
+  if(refNube && !aplicandoRemoto){
+    refNube.set(D).catch(()=>estadoSync('mal','No se pudo guardar en la nube'));
+  }
   pintar();
+}
+
+function iniciarNube(){
+  if(!FIREBASE_CONFIG.databaseURL || typeof firebase==='undefined'){
+    estadoSync('','Solo en este dispositivo');
+    return;
+  }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db=firebase.database();
+    refNube=db.ref('cuentasCasa');
+
+    db.ref('.info/connected').on('value',s=>{
+      if(s.val()) estadoSync('ok','Sincronizado');
+      else estadoSync('mal','Sin conexión · se guarda al volver');
+    });
+
+    refNube.on('value',snap=>{
+      const v=snap.val();
+      if(!v){ refNube.set(D); return; }
+      aplicandoRemoto=true;
+      D=v; migrar();
+      try{localStorage.setItem(CLAVE,JSON.stringify(D));}catch(e){}
+      pintar();
+      aplicandoRemoto=false;
+    },()=>estadoSync('mal','No se pudo leer la nube'));
+  }catch(e){
+    estadoSync('mal','Revisa la configuración de Firebase');
+  }
 }
 function cargar(){
   let g=null;
@@ -462,7 +527,13 @@ function cargar(){
   guardar();
 }
 function migrar(){
+  if(!D||typeof D!=='object') D={};
+  if(!Array.isArray(D.fijos)) D.fijos=D.fijos?Object.values(D.fijos):[];
+  if(!Array.isArray(D.gastos)) D.gastos=D.gastos?Object.values(D.gastos):[];
+  if(!D.martin) D.martin={movs:[]};
+  if(!Array.isArray(D.martin.movs)) D.martin.movs=D.martin.movs?Object.values(D.martin.movs):[];
   (D.fijos||[]).forEach(f=>{
+    if(!f.pagos||typeof f.pagos!=='object') f.pagos={};
     if(f.variable===undefined) f.variable=false;
     if(f.cuenta===undefined) f.cuenta=true;
     Object.keys(f.pagos||{}).forEach(k=>{ if(f.pagos[k]===true) f.pagos[k]={val:f.val}; });
@@ -805,10 +876,8 @@ document.getElementById('lista-martin').addEventListener('click',e=>{
   guardar();
 });
 
-cargar(); pintar();
+cargar(); migrar(); pintar(); iniciarNube();
 </script>
 </body>
 </html>
 
-</body>
-</html>
