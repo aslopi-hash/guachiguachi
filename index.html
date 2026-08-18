@@ -170,6 +170,30 @@ section{padding:30px 0;border-bottom:1px solid var(--line)}
 .btn.plano{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.plano:hover{background:transparent;border-color:var(--ink)}
 
+/* gráfica */
+.grafica{width:100%;height:auto;display:block;margin:8px 0 4px}
+.g-barra-l{fill:var(--verde)}
+.g-barra-v{fill:var(--bronce)}
+.g-eje{stroke:var(--line);stroke-width:1}
+.g-mes{font-family:var(--mono);font-size:9px;fill:var(--ink-3);text-anchor:middle}
+.g-valor{font-family:var(--mono);font-size:9px;fill:var(--ink-2);text-anchor:middle}
+@media(max-width:640px){
+  .g-mes{font-size:15px}.g-valor{font-size:14px}.g-guia-txt{font-size:13px}
+  .tabla-meses{font-size:12px}
+  .tabla-meses td,.tabla-meses th{padding:8px 0}
+  .tabla-meses tr.actual td:first-child::after{content:''}
+}
+.g-guia{stroke:var(--line-2);stroke-width:1;stroke-dasharray:2 3}
+.g-guia-txt{font-family:var(--mono);font-size:9px;fill:var(--ink-3)}
+.leyenda{display:flex;gap:18px;font-size:12px;color:var(--ink-2);margin:6px 0 22px}
+.tabla-meses{width:100%;border-collapse:collapse;font-size:13px}
+.tabla-meses th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid var(--ink)}
+.tabla-meses th:first-child{text-align:left}
+.tabla-meses td{font-family:var(--mono);text-align:right;padding:9px 0;border-bottom:1px solid var(--line-2)}
+.tabla-meses td:first-child{font-family:var(--sans);text-align:left;font-weight:600}
+.tabla-meses tr.actual td{color:var(--ink)}
+.tabla-meses tr.actual td:first-child::after{content:' · este mes';font-weight:400;color:var(--ink-3);font-size:11px}
+
 /* pie */
 footer{padding:26px 0 40px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
@@ -239,7 +263,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
   <div class="wrap head-in">
     <div class="marca">
       <h1>Cuentas de casa</h1>
-      <p>Lorena &amp; Viejito · mitad y mitad</p>
+      <p>Lorena &amp; David · mitad y mitad</p>
       <p class="sync" id="sync">Conectando…</p>
     </div>
     <div class="mes-nav">
@@ -252,6 +276,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
     <nav class="pestanas">
       <button class="activa" data-vista="casa">Casa</button>
       <button data-vista="martin">Martin</button>
+      <button data-vista="resumen">Resumen</button>
     </nav>
   </div>
 </header>
@@ -273,44 +298,10 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       </div>
       <div class="viga-pies">
         <div><span class="punto l"></span>Lorena puso <b id="pie-l">$0</b></div>
-        <div>Viejito puso <b id="pie-v">$0</b><span class="punto v" style="margin:0 0 0 6px"></span></div>
+        <div>David puso <b id="pie-v">$0</b><span class="punto v" style="margin:0 0 0 6px"></span></div>
       </div>
     </div>
   </div>
-
-  <!-- RECURRENTES -->
-  <section>
-    <div class="sec-cab">
-      <h2>Fijos del mes</h2>
-      <button class="accion" id="abrir-fijo">Agregar fijo</button>
-    </div>
-    <p class="sec-nota">Servicios, administración, suscripciones. Se marcan cuando quedan pagados y ahí entran a la cuenta del mes. Los de valor variable te preguntan cuánto llegó y guardan el último pago.</p>
-
-    <div class="form oculto" id="form-fijo">
-      <div class="rej">
-        <div><label for="f-nom">Concepto</label><input id="f-nom" placeholder="Administración"></div>
-        <div><label for="f-val">Valor</label><input id="f-val" type="number" inputmode="numeric" placeholder="285000"></div>
-      </div>
-      <div class="rej">
-        <div><label for="f-dia">Vence el día</label><input id="f-dia" type="number" min="1" max="31" placeholder="5"></div>
-        <div><label for="f-quien">Lo paga</label><select id="f-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
-      </div>
-      <div class="chips">
-        <label class="chip"><input type="checkbox" id="f-variable"> El valor cambia cada mes</label>
-        <label class="chip"><input type="checkbox" id="f-recordatorio"> Solo recordatorio, no entra en la cuenta</label>
-      </div>
-      <div class="pie">
-        <button class="btn plano" id="f-cancelar">Cancelar</button>
-        <button class="btn" id="f-guardar">Guardar fijo</button>
-      </div>
-    </div>
-
-    <div id="lista-fijos"></div>
-    <div class="subtotal">
-      <span>Pagado este mes</span>
-      <div class="cifras"><span><i>Lorena</i><b id="fijo-l">$0</b></span><span><i>Viejito</i><b id="fijo-v">$0</b></span></div>
-    </div>
-  </section>
 
   <!-- PUNTUALES -->
   <section>
@@ -327,13 +318,13 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       </div>
       <div class="rej">
         <div><label for="g-fecha">Fecha</label><input id="g-fecha" type="date"></div>
-        <div><label for="g-quien">Lo pagó</label><select id="g-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
+        <div><label for="g-quien">Lo pagó</label><select id="g-quien"><option value="L">Lorena</option><option value="V">David</option></select></div>
       </div>
       <div class="rej">
         <div><label for="g-reparto">Cómo se reparte</label><select id="g-reparto">
           <option value="50">Mitad y mitad</option>
           <option value="100">Le toca todo a Lorena</option>
-          <option value="0">Le toca todo a Viejito</option>
+          <option value="0">Le toca todo a David</option>
           <option value="otro">Otro porcentaje</option>
         </select></div>
         <div id="g-pct-caja" class="oculto"><label for="g-pct">% que le toca a Lorena</label><input id="g-pct" type="number" min="0" max="100" placeholder="70"></div>
@@ -347,7 +338,41 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
     <div id="lista-gastos"></div>
     <div class="subtotal">
       <span>Total del mes</span>
-      <div class="cifras"><span><i>Lorena</i><b id="gasto-l">$0</b></span><span><i>Viejito</i><b id="gasto-v">$0</b></span></div>
+      <div class="cifras"><span><i>Lorena</i><b id="gasto-l">$0</b></span><span><i>David</i><b id="gasto-v">$0</b></span></div>
+    </div>
+  </section>
+
+  <!-- RECURRENTES -->
+  <section>
+    <div class="sec-cab">
+      <h2>Fijos del mes</h2>
+      <button class="accion" id="abrir-fijo">Agregar fijo</button>
+    </div>
+    <p class="sec-nota">Servicios, administración, suscripciones. Se marcan cuando quedan pagados y ahí entran a la cuenta del mes. Los de valor variable te preguntan cuánto llegó y guardan el último pago.</p>
+
+    <div class="form oculto" id="form-fijo">
+      <div class="rej">
+        <div><label for="f-nom">Concepto</label><input id="f-nom" placeholder="Administración"></div>
+        <div><label for="f-val">Valor</label><input id="f-val" type="number" inputmode="numeric" placeholder="285000"></div>
+      </div>
+      <div class="rej">
+        <div><label for="f-dia">Vence el día</label><input id="f-dia" type="number" min="1" max="31" placeholder="5"></div>
+        <div><label for="f-quien">Lo paga</label><select id="f-quien"><option value="L">Lorena</option><option value="V">David</option></select></div>
+      </div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="f-variable"> El valor cambia cada mes</label>
+        <label class="chip"><input type="checkbox" id="f-recordatorio"> Solo recordatorio, no entra en la cuenta</label>
+      </div>
+      <div class="pie">
+        <button class="btn plano" id="f-cancelar">Cancelar</button>
+        <button class="btn" id="f-guardar">Guardar fijo</button>
+      </div>
+    </div>
+
+    <div id="lista-fijos"></div>
+    <div class="subtotal">
+      <span>Pagado este mes</span>
+      <div class="cifras"><span><i>Lorena</i><b id="fijo-l">$0</b></span><span><i>David</i><b id="fijo-v">$0</b></span></div>
     </div>
   </section>
 
@@ -401,6 +426,15 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       </div>
     </section>
   </div><!-- /vista-martin -->
+
+  <div id="vista-resumen" class="oculto">
+    <section style="border-bottom:none">
+      <div class="sec-cab"><h2>Gasto mes a mes</h2></div>
+      <p class="sec-nota">Todo lo de la casa: fijos ya pagados más los gastos sueltos. La cuenta de Martin va aparte.</p>
+      <div id="grafica"></div>
+      <div id="tabla-meses"></div>
+    </section>
+  </div><!-- /vista-resumen -->
 
   <footer>
     <p>Los datos quedan guardados en este navegador. Descarga el respaldo si vas a cambiar de equipo.</p>
@@ -540,6 +574,8 @@ function migrar(){
   });
   (D.gastos||[]).forEach(g=>{ if(g.pctL===undefined) g.pctL=50; });
 }
+function hoyISO(){return hoy.toISOString().slice(0,10);}
+function fechaCorta(iso){ if(!iso) return ''; return (+iso.slice(8,10))+' '+MESES[+iso.slice(5,7)-1].slice(0,3); }
 function isoDe(base,dias){const d=new Date(base);d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10);}
 
 /* ---------- utilidades ---------- */
@@ -579,7 +615,7 @@ function ultimoPago(f){
   const ks=Object.keys(f.pagos||{}).sort();
   if(!ks.length) return null;
   const k=ks[ks.length-1];
-  return {k,val:f.pagos[k].val};
+  return {k,val:f.pagos[k].val,cuando:f.pagos[k].cuando};
 }
 
 function mesCorto(k){ return MESES[+k.slice(5,7)-1]+(k.slice(0,4)!==String(hoy.getFullYear())?' '+k.slice(2,4):''); }
@@ -591,6 +627,7 @@ function pintar(){
   pintarFijos();
   pintarGastos();
   pintarMartin();
+  pintarResumen();
 }
 
 function pintarBalanza(){
@@ -603,10 +640,10 @@ function pintarBalanza(){
     frase.innerHTML='Están <b>a mano</b>. Cada uno puso su mitad.';
     cifra.textContent=pesos(0);
   }else if(c.difL>0){
-    frase.innerHTML='<b>Lorena</b> le debe a Viejito';
+    frase.innerHTML='<b>Lorena</b> le debe a David';
     cifra.textContent=pesos(c.difL);
   }else{
-    frase.innerHTML='<b>Viejito</b> le debe a Lorena';
+    frase.innerHTML='<b>David</b> le debe a Lorena';
     cifra.textContent=pesos(-c.difL);
   }
   const pl=c.total?c.l/c.total*100:50;
@@ -614,13 +651,14 @@ function pintarBalanza(){
   document.getElementById('viga-v').style.width=(100-pl)+'%';
   document.getElementById('pie-l').textContent=pesos(c.l);
   document.getElementById('pie-v').textContent=pesos(c.v);
-  document.getElementById('fija-t').textContent=!c.total?'Sin movimientos':(Math.abs(c.difL)<500?'A mano':(c.difL>0?'Lorena debe':'Viejito debe'));
+  document.getElementById('fija-t').textContent=!c.total?'Sin movimientos':(Math.abs(c.difL)<500?'A mano':(c.difL>0?'Lorena debe':'David debe'));
   document.getElementById('fija-c').textContent=c.total?pesos(Math.abs(c.difL)):'—';
 }
 
 function estadoFijo(f){
   const k=claveMes();
-  if(f.pagos[k]) return {clase:'ok',txt:'Pagado'};
+  const p=f.pagos[k];
+  if(p) return {clase:'ok',txt:p.cuando?('Pagado el '+fechaCorta(p.cuando)):'Pagado'};
   if(!esMesActual()){
     const pasado=cursor.a<hoy.getFullYear()||(cursor.a===hoy.getFullYear()&&cursor.m<hoy.getMonth());
     return pasado?{clase:'vencido',txt:'Sin pagar'}:{clase:'',txt:'Vence el '+f.dia};
@@ -641,12 +679,12 @@ function pintarFijos(){
     const e=estadoFijo(f), pagado=!!f.pagos[k], vm=valorDelMes(f), u=ultimoPago(f);
     const detalles=[`<span class="estado ${e.clase}">${e.txt}</span>`];
     if(f.cuenta===false) detalles.push('<span class="recordatorio">solo recordatorio</span>');
-    if(u&&!pagado) detalles.push(`<span class="ultimo">último: ${mesCorto(u.k)} · ${pesos(u.val)}</span>`);
-    const persona=`<span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'Viejito'}</span></span>`;
+    if(u&&!pagado) detalles.push(`<span class="ultimo">último: ${mesCorto(u.k)} · ${pesos(u.val)}${u.cuando?' · pagado el '+fechaCorta(u.cuando):''}</span>`);
+    const persona=`<span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'David'}</span></span>`;
     return `<div class="fila ${pagado?'saldada':''}">
       <button class="marca-caja ${pagado?'on':''}" data-fijo="${f.id}" role="checkbox" aria-checked="${pagado}" aria-label="Marcar ${f.nom} como pagado">${TIC}</button>
       <div><div class="nom">${f.nom}</div><div class="det">${detalles.join(' · ')}${persona}</div></div>
-      <span class="quien ${f.quien==='L'?'l':'v'}">${f.quien==='L'?'LORENA':'VIEJITO'}</span>
+      <span class="quien ${f.quien==='L'?'l':'v'}">${f.quien==='L'?'LORENA':'DAVID'}</span>
       <span class="val ${f.variable?'editable':''} ${(!vm.exacto)?'aprox':''}" ${f.variable?`data-valor="${f.id}" title="Cambiar el valor de este mes"`:''}>${vm.val?((!vm.exacto?'~':'')+pesos(vm.val)):'—'}</span>
       <button class="quitar" data-borra-fijo="${f.id}" aria-label="Eliminar ${f.nom}">×</button>
     </div>`;
@@ -661,8 +699,8 @@ function pintarGastos(){
   const lista=gastosDelMes().sort((a,b)=>b.fecha.localeCompare(a.fecha));
   cont.innerHTML=lista.length?lista.map(g=>`<div class="fila">
       <span></span>
-      <div><div class="nom">${g.nom}</div><div class="det">${(+g.fecha.slice(8,10))} de ${MESES[+g.fecha.slice(5,7)-1]}${(g.pctL!==undefined&&g.pctL!==50)?` · <span class="reparto">${g.pctL===100?'todo Lorena':(g.pctL===0?'todo Viejito':g.pctL+'/'+(100-g.pctL))}</span>`:''}<span class="solo-movil"> · <span class="det-${g.quien==='L'?'l':'v'}">${g.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
-      <span class="quien ${g.quien==='L'?'l':'v'}">${g.quien==='L'?'LORENA':'VIEJITO'}</span>
+      <div><div class="nom">${g.nom}</div><div class="det">${(+g.fecha.slice(8,10))} de ${MESES[+g.fecha.slice(5,7)-1]}${(g.pctL!==undefined&&g.pctL!==50)?` · <span class="reparto">${g.pctL===100?'todo Lorena':(g.pctL===0?'todo David':g.pctL+'/'+(100-g.pctL))}</span>`:''}<span class="solo-movil"> · <span class="det-${g.quien==='L'?'l':'v'}">${g.quien==='L'?'Lorena':'David'}</span></span></div></div>
+      <span class="quien ${g.quien==='L'?'l':'v'}">${g.quien==='L'?'LORENA':'DAVID'}</span>
       <span class="val">${pesos(g.val)}</span>
       <button class="quitar" data-borra-gasto="${g.id}" aria-label="Eliminar ${g.nom}">×</button>
     </div>`).join(''):'<p class="vacio">Sin gastos sueltos en este mes.</p>';
@@ -701,6 +739,68 @@ function pintarMartin(){
       <span class="val ${x.tipo}">${pesos(x.val)}</span>
       <button class="quitar" data-borra-mov="${x.id}" aria-label="Eliminar ${x.nom}">×</button>
     </div>`).join(''):'<p class="vacio">Sin movimientos todavía. Registra el primer peaje o aporte.</p>';
+}
+
+function resumenMeses(n){
+  const out=[];
+  for(let i=n-1;i>=0;i--){
+    const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    let l=0,v=0;
+    D.fijos.forEach(f=>{
+      const pg=f.pagos[k];
+      if(!pg||f.cuenta===false) return;
+      if(f.quien==='L') l+=pg.val||0; else v+=pg.val||0;
+    });
+    D.gastos.filter(g=>g.fecha.slice(0,7)===k).forEach(g=>{
+      if(g.quien==='L') l+=g.val; else v+=g.val;
+    });
+    out.push({k,etiqueta:MESES[d.getMonth()].slice(0,3),anio:d.getFullYear(),l,v,total:l+v});
+  }
+  return out;
+}
+
+function pintarResumen(){
+  const movil=window.matchMedia('(max-width:640px)').matches;
+  const datos=resumenMeses(movil?6:12);
+  const max=Math.max(...datos.map(d=>d.total),1);
+  const W=700,H=movil?300:260,pad={t:movil?26:16,r:8,b:movil?44:34,l:8};
+  const anchoCol=(W-pad.l-pad.r)/datos.length, barra=Math.min(movil?62:38,anchoCol*.56);
+  const alto=H-pad.t-pad.b;
+  const esc=v=>v/max*alto;
+
+  let guias='';
+  [0,.5,1].forEach(f=>{
+    const y=pad.t+alto-alto*f;
+    guias+=`<line class="g-guia" x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}"/>`;
+    if(f>0) guias+=`<text class="g-guia-txt" x="${pad.l+2}" y="${y-4}">${pesos(max*f)}</text>`;
+  });
+
+  const barras=datos.map((d,i)=>{
+    const x=pad.l+anchoCol*i+(anchoCol-barra)/2;
+    const hL=esc(d.l), hV=esc(d.v);
+    const yV=pad.t+alto-hV, yL=yV-hL;
+    const etiqueta=d.total?`<text class="g-valor" x="${x+barra/2}" y="${yL-6}">${Math.round(d.total/1000)}k</text>`:'';
+    return `${etiqueta}
+      <rect class="g-barra-v" x="${x}" y="${yV}" width="${barra}" height="${hV}"/>
+      <rect class="g-barra-l" x="${x}" y="${yL}" width="${barra}" height="${hL}"/>
+      <text class="g-mes" x="${x+barra/2}" y="${H-pad.b+16}">${d.etiqueta}</text>`;
+  }).join('');
+
+  document.getElementById('grafica').innerHTML=`
+    <svg class="grafica" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto de los últimos doce meses">
+      ${guias}${barras}
+      <line class="g-eje" x1="${pad.l}" y1="${pad.t+alto}" x2="${W-pad.r}" y2="${pad.t+alto}"/>
+    </svg>
+    <div class="leyenda"><span><span class="punto l"></span>Lorena</span><span><span class="punto v"></span>David</span></div>`;
+
+  const filas=[...datos].reverse().filter(d=>d.total>0).map(d=>`<tr class="${d.k===claveMes()?'actual':''}">
+      <td>${MESES[+d.k.slice(5,7)-1]} ${d.anio}</td>
+      <td>${pesos(d.l)}</td><td>${pesos(d.v)}</td><td>${pesos(d.total)}</td>
+    </tr>`).join('');
+  document.getElementById('tabla-meses').innerHTML=filas?
+    `<table class="tabla-meses"><thead><tr><th>Mes</th><th>Lorena</th><th>David</th><th>Total</th></tr></thead><tbody>${filas}</tbody></table>`
+    :'<p class="vacio">Todavía no hay meses con movimientos.</p>';
 }
 
 /* ---------- diálogo ---------- */
@@ -781,9 +881,9 @@ document.getElementById('lista-fijos').addEventListener('click',async e=>{
       const u=ultimoPago(f);
       const v=await pedirValor('¿Cuánto llegó este mes?','Anota el valor de '+f.nom+' en '+MESES[cursor.m]+(u?'. El mes pasado fueron '+pesos(u.val)+'.':'.'),u?u.val:(f.val||''),'Marcar pagado');
       if(v===null||v===false) return;
-      f.pagos[k]={val:v}; f.val=v;
+      f.pagos[k]={val:v,cuando:hoyISO()}; f.val=v;
     } else {
-      f.pagos[k]={val:f.val};
+      f.pagos[k]={val:f.val,cuando:hoyISO()};
     }
     guardar(); return;
   }
@@ -800,7 +900,7 @@ document.getElementById('lista-fijos').addEventListener('click',async e=>{
   const borra=e.target.closest('[data-borra-fijo]');
   if(borra){
     const f=D.fijos.find(x=>x.id==borra.dataset.borraFijo);
-    if(await preguntar('Eliminar fijo','Se borra "'+f.nom+'" y su historial de pagos de todos los meses.','Eliminar')){
+    if(await preguntar('¿Borrar este fijo?','Se elimina "'+f.nom+'" junto con su historial de pagos de todos los meses. No se puede deshacer.','Sí, borrar')){
       D.fijos=D.fijos.filter(x=>x.id!=borra.dataset.borraFijo); guardar();
     }
   }
@@ -809,6 +909,8 @@ document.getElementById('lista-fijos').addEventListener('click',async e=>{
 document.getElementById('lista-gastos').addEventListener('click',async e=>{
   const borra=e.target.closest('[data-borra-gasto]');
   if(!borra) return;
+  const g=D.gastos.find(x=>x.id==borra.dataset.borraGasto);
+  if(!await preguntar('¿Borrar este gasto?','Se elimina "'+g.nom+'" por '+pesos(g.val)+'. No se puede deshacer.','Sí, borrar')) return;
   D.gastos=D.gastos.filter(x=>x.id!=borra.dataset.borraGasto); guardar();
 });
 
@@ -838,6 +940,7 @@ document.querySelectorAll('.pestanas button').forEach(b=>{
     document.querySelectorAll('.pestanas button').forEach(x=>x.classList.toggle('activa',x===b));
     document.getElementById('vista-casa').classList.toggle('oculto',vista!=='casa');
     document.getElementById('vista-martin').classList.toggle('oculto',vista!=='martin');
+    document.getElementById('vista-resumen').classList.toggle('oculto',vista!=='resumen');
     document.querySelector('.mes-nav').classList.toggle('oculto',vista!=='casa');
     document.querySelector('.fija').style.visibility=vista==='casa'?'visible':'hidden';
     document.getElementById('btn-saldar').classList.toggle('oculto',vista!=='casa');
@@ -869,15 +972,23 @@ document.getElementById('m-cobrar-peaje').onclick=()=>{
   guardar();
 };
 
-document.getElementById('lista-martin').addEventListener('click',e=>{
+document.getElementById('lista-martin').addEventListener('click',async e=>{
   const b=e.target.closest('[data-borra-mov]');
   if(!b) return;
+  const m=D.martin.movs.find(x=>x.id==b.dataset.borraMov);
+  if(!await preguntar('¿Borrar este movimiento?','Se elimina "'+m.nom+'" por '+pesos(m.val)+'. No se puede deshacer.','Sí, borrar')) return;
   D.martin.movs=D.martin.movs.filter(x=>x.id!=b.dataset.borraMov);
   guardar();
+});
+
+let anchoPrevio=window.innerWidth;
+window.addEventListener('resize',()=>{
+  if(Math.abs(window.innerWidth-anchoPrevio)>80){ anchoPrevio=window.innerWidth; pintarResumen(); }
 });
 
 cargar(); migrar(); pintar(); iniciarNube();
 </script>
 </body>
 </html>
+
 
