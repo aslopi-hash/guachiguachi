@@ -138,6 +138,15 @@ section{padding:30px 0;border-bottom:1px solid var(--line)}
 .solo-movil{display:none}
 .det-l{color:var(--verde);font-weight:600}
 .det-v{color:var(--bronce);font-weight:600}
+.chips{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.chip input{width:auto;padding:0;margin:0;accent-color:var(--ink)}
+.reparto{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--bronce)}
+.recordatorio{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border:1px dashed var(--line);padding:2px 6px;border-radius:2px}
+.val.editable{cursor:pointer;border-bottom:1px dotted var(--ink-3)}
+.val.aprox{color:var(--ink-3)}
+.ultimo{color:var(--ink-3)}
+.dialogo input{margin-bottom:18px}
 .vacio{font-size:13.5px;color:var(--ink-3);padding:14px 0;font-style:italic;font-family:var(--serif)}
 
 /* totales de sección */
@@ -266,7 +275,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       <h2>Fijos del mes</h2>
       <button class="accion" id="abrir-fijo">Agregar fijo</button>
     </div>
-    <p class="sec-nota">Servicios, administración, suscripciones. Se marcan cuando quedan pagados y ahí entran a la cuenta del mes.</p>
+    <p class="sec-nota">Servicios, administración, suscripciones. Se marcan cuando quedan pagados y ahí entran a la cuenta del mes. Los de valor variable te preguntan cuánto llegó y guardan el último pago.</p>
 
     <div class="form oculto" id="form-fijo">
       <div class="rej">
@@ -276,6 +285,10 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       <div class="rej">
         <div><label for="f-dia">Vence el día</label><input id="f-dia" type="number" min="1" max="31" placeholder="5"></div>
         <div><label for="f-quien">Lo paga</label><select id="f-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
+      </div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="f-variable"> El valor cambia cada mes</label>
+        <label class="chip"><input type="checkbox" id="f-recordatorio"> Solo recordatorio, no entra en la cuenta</label>
       </div>
       <div class="pie">
         <button class="btn plano" id="f-cancelar">Cancelar</button>
@@ -306,6 +319,15 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
       <div class="rej">
         <div><label for="g-fecha">Fecha</label><input id="g-fecha" type="date"></div>
         <div><label for="g-quien">Lo pagó</label><select id="g-quien"><option value="L">Lorena</option><option value="V">Viejito</option></select></div>
+      </div>
+      <div class="rej">
+        <div><label for="g-reparto">Cómo se reparte</label><select id="g-reparto">
+          <option value="50">Mitad y mitad</option>
+          <option value="100">Le toca todo a Lorena</option>
+          <option value="0">Le toca todo a Viejito</option>
+          <option value="otro">Otro porcentaje</option>
+        </select></div>
+        <div id="g-pct-caja" class="oculto"><label for="g-pct">% que le toca a Lorena</label><input id="g-pct" type="number" min="0" max="100" placeholder="70"></div>
       </div>
       <div class="pie">
         <button class="btn plano" id="g-cancelar">Cancelar</button>
@@ -389,6 +411,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
   <div class="dialogo" role="dialog" aria-modal="true">
     <h3 id="d-titulo"></h3>
     <p id="d-texto"></p>
+    <input id="d-input" type="number" inputmode="numeric" class="oculto">
     <div class="pie">
       <button class="btn plano" id="d-no">Cancelar</button>
       <button class="btn" id="d-si">Confirmar</button>
@@ -414,19 +437,20 @@ function guardar(){
 function cargar(){
   let g=null;
   try{g=localStorage.getItem(CLAVE);}catch(e){}
-  if(g){ D=JSON.parse(g); if(!D.martin) D.martin={movs:[]}; return; }
+  if(g){ D=JSON.parse(g); if(!D.martin) D.martin={movs:[]}; migrar(); return; }
   D={
     fijos:[
-      {id:1,nom:'Administración',val:285000,dia:5,quien:'L',pagos:{}},
-      {id:2,nom:'Energía',val:132000,dia:12,quien:'V',pagos:{}},
-      {id:3,nom:'Agua y alcantarillado',val:74000,dia:14,quien:'L',pagos:{}},
-      {id:4,nom:'Gas',val:38000,dia:18,quien:'V',pagos:{}},
-      {id:5,nom:'Internet y TV',val:119000,dia:20,quien:'L',pagos:{}},
-      {id:6,nom:'Netflix',val:26900,dia:24,quien:'V',pagos:{}}
+      {id:1,nom:'Administración',val:285000,dia:5,quien:'L',variable:false,cuenta:true,pagos:{}},
+      {id:2,nom:'Energía',val:132000,dia:12,quien:'V',variable:true,cuenta:true,pagos:{}},
+      {id:3,nom:'Agua y alcantarillado',val:74000,dia:14,quien:'L',variable:true,cuenta:true,pagos:{}},
+      {id:4,nom:'Gas',val:38000,dia:18,quien:'V',variable:true,cuenta:true,pagos:{}},
+      {id:5,nom:'Internet y TV',val:119000,dia:20,quien:'L',variable:false,cuenta:true,pagos:{}},
+      {id:6,nom:'Netflix',val:26900,dia:24,quien:'V',variable:false,cuenta:true,pagos:{}},
+      {id:7,nom:'Tarjeta de crédito',val:0,dia:28,quien:'L',variable:true,cuenta:false,pagos:{}}
     ],
     gastos:[
-      {id:11,nom:'Mercado del sábado',val:243000,fecha:isoDe(hoy,-4),quien:'L'},
-      {id:12,nom:'Cine y comida',val:96000,fecha:isoDe(hoy,-2),quien:'V'}
+      {id:11,nom:'Mercado del sábado',val:243000,fecha:isoDe(hoy,-4),quien:'L',pctL:50},
+      {id:12,nom:'Cine y comida',val:96000,fecha:isoDe(hoy,-2),quien:'V',pctL:50}
     ],
     martin:{movs:[
       {id:21,nom:'Aporte del mes',val:400000,fecha:isoDe(hoy,-12),tipo:'ingreso'},
@@ -436,6 +460,14 @@ function cargar(){
     ]}
   };
   guardar();
+}
+function migrar(){
+  (D.fijos||[]).forEach(f=>{
+    if(f.variable===undefined) f.variable=false;
+    if(f.cuenta===undefined) f.cuenta=true;
+    Object.keys(f.pagos||{}).forEach(k=>{ if(f.pagos[k]===true) f.pagos[k]={val:f.val}; });
+  });
+  (D.gastos||[]).forEach(g=>{ if(g.pctL===undefined) g.pctL=50; });
 }
 function isoDe(base,dias){const d=new Date(base);d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10);}
 
@@ -448,15 +480,38 @@ function gastosDelMes(){const k=claveMes();return D.gastos.filter(g=>g.fecha.sli
 /* ---------- cálculo ---------- */
 function cuentas(){
   const k=claveMes();
-  let l=0,v=0;
-  D.fijos.forEach(f=>{ if(f.pagos[k]){ f.quien==='L'?l+=f.val:v+=f.val; } });
-  const fijoL=l,fijoV=v;
-  let gl=0,gv=0;
-  gastosDelMes().forEach(g=>{ g.quien==='L'?gl+=g.val:gv+=g.val; });
-  l+=gl; v+=gv;
-  const total=l+v, mitad=total/2, difL=mitad-l;
-  return {l,v,total,mitad,difL,fijoL,fijoV,gastoL:gl,gastoV:gv};
+  let pagL=0,pagV=0,obligL=0,total=0,fijoL=0,fijoV=0;
+  D.fijos.forEach(f=>{
+    const p=f.pagos[k];
+    if(!p||f.cuenta===false) return;
+    const v=p.val||0;
+    total+=v; obligL+=v/2;
+    if(f.quien==='L'){pagL+=v;fijoL+=v;} else {pagV+=v;fijoV+=v;}
+  });
+  let gastoL=0,gastoV=0;
+  gastosDelMes().forEach(g=>{
+    total+=g.val; obligL+=g.val*((g.pctL===undefined?50:g.pctL)/100);
+    if(g.quien==='L'){pagL+=g.val;gastoL+=g.val;} else {pagV+=g.val;gastoV+=g.val;}
+  });
+  return {l:pagL,v:pagV,total,difL:obligL-pagL,fijoL,fijoV,gastoL,gastoV};
 }
+
+function valorDelMes(f){
+  const p=f.pagos[claveMes()];
+  if(p) return {val:p.val,exacto:true};
+  const u=ultimoPago(f);
+  if(f.variable&&u) return {val:u.val,exacto:false};
+  return {val:f.val,exacto:!f.variable};
+}
+
+function ultimoPago(f){
+  const ks=Object.keys(f.pagos||{}).sort();
+  if(!ks.length) return null;
+  const k=ks[ks.length-1];
+  return {k,val:f.pagos[k].val};
+}
+
+function mesCorto(k){ return MESES[+k.slice(5,7)-1]+(k.slice(0,4)!==String(hoy.getFullYear())?' '+k.slice(2,4):''); }
 
 /* ---------- pintar ---------- */
 function pintar(){
@@ -512,12 +567,16 @@ function pintarFijos(){
   const k=claveMes(), cont=document.getElementById('lista-fijos');
   const orden=[...D.fijos].sort((a,b)=>a.dia-b.dia);
   cont.innerHTML=orden.length?orden.map(f=>{
-    const e=estadoFijo(f), pagado=!!f.pagos[k];
+    const e=estadoFijo(f), pagado=!!f.pagos[k], vm=valorDelMes(f), u=ultimoPago(f);
+    const detalles=[`<span class="estado ${e.clase}">${e.txt}</span>`];
+    if(f.cuenta===false) detalles.push('<span class="recordatorio">solo recordatorio</span>');
+    if(u&&!pagado) detalles.push(`<span class="ultimo">último: ${mesCorto(u.k)} · ${pesos(u.val)}</span>`);
+    const persona=`<span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'Viejito'}</span></span>`;
     return `<div class="fila ${pagado?'saldada':''}">
       <button class="marca-caja ${pagado?'on':''}" data-fijo="${f.id}" role="checkbox" aria-checked="${pagado}" aria-label="Marcar ${f.nom} como pagado">${TIC}</button>
-      <div><div class="nom">${f.nom}</div><div class="det"><span class="estado ${e.clase}">${e.txt}</span><span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
+      <div><div class="nom">${f.nom}</div><div class="det">${detalles.join(' · ')}${persona}</div></div>
       <span class="quien ${f.quien==='L'?'l':'v'}">${f.quien==='L'?'LORENA':'VIEJITO'}</span>
-      <span class="val">${pesos(f.val)}</span>
+      <span class="val ${f.variable?'editable':''} ${(!vm.exacto)?'aprox':''}" ${f.variable?`data-valor="${f.id}" title="Cambiar el valor de este mes"`:''}>${vm.val?((!vm.exacto?'~':'')+pesos(vm.val)):'—'}</span>
       <button class="quitar" data-borra-fijo="${f.id}" aria-label="Eliminar ${f.nom}">×</button>
     </div>`;
   }).join(''):'<p class="vacio">Agrega los fijos de la casa: administración, energía, agua, internet.</p>';
@@ -531,7 +590,7 @@ function pintarGastos(){
   const lista=gastosDelMes().sort((a,b)=>b.fecha.localeCompare(a.fecha));
   cont.innerHTML=lista.length?lista.map(g=>`<div class="fila">
       <span></span>
-      <div><div class="nom">${g.nom}</div><div class="det">${(+g.fecha.slice(8,10))} de ${MESES[+g.fecha.slice(5,7)-1]}<span class="solo-movil"> · <span class="det-${g.quien==='L'?'l':'v'}">${g.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
+      <div><div class="nom">${g.nom}</div><div class="det">${(+g.fecha.slice(8,10))} de ${MESES[+g.fecha.slice(5,7)-1]}${(g.pctL!==undefined&&g.pctL!==50)?` · <span class="reparto">${g.pctL===100?'todo Lorena':(g.pctL===0?'todo Viejito':g.pctL+'/'+(100-g.pctL))}</span>`:''}<span class="solo-movil"> · <span class="det-${g.quien==='L'?'l':'v'}">${g.quien==='L'?'Lorena':'Viejito'}</span></span></div></div>
       <span class="quien ${g.quien==='L'?'l':'v'}">${g.quien==='L'?'LORENA':'VIEJITO'}</span>
       <span class="val">${pesos(g.val)}</span>
       <button class="quitar" data-borra-gasto="${g.id}" aria-label="Eliminar ${g.nom}">×</button>
@@ -574,16 +633,30 @@ function pintarMartin(){
 }
 
 /* ---------- diálogo ---------- */
-let resolver=null;
+let resolver=null,pidiendoValor=false;
+const dInput=()=>document.getElementById('d-input');
 function preguntar(titulo,texto,confirmar){
+  pidiendoValor=false; dInput().classList.add('oculto');
   document.getElementById('d-titulo').textContent=titulo;
   document.getElementById('d-texto').textContent=texto;
   document.getElementById('d-si').textContent=confirmar||'Confirmar';
   document.getElementById('velo').classList.add('on');
   return new Promise(r=>{resolver=r;});
 }
-document.getElementById('d-si').onclick=()=>{document.getElementById('velo').classList.remove('on');resolver&&resolver(true);};
-document.getElementById('d-no').onclick=()=>{document.getElementById('velo').classList.remove('on');resolver&&resolver(false);};
+function pedirValor(titulo,texto,inicial,confirmar){
+  pidiendoValor=true;
+  const i=dInput(); i.classList.remove('oculto'); i.value=inicial||'';
+  document.getElementById('d-titulo').textContent=titulo;
+  document.getElementById('d-texto').textContent=texto;
+  document.getElementById('d-si').textContent=confirmar||'Guardar';
+  document.getElementById('velo').classList.add('on');
+  setTimeout(()=>{i.focus();i.select();},50);
+  return new Promise(r=>{resolver=r;});
+}
+function cerrarDialogo(v){document.getElementById('velo').classList.remove('on');resolver&&resolver(v);}
+document.getElementById('d-si').onclick=()=>cerrarDialogo(pidiendoValor?(+dInput().value||0):true);
+document.getElementById('d-no').onclick=()=>cerrarDialogo(pidiendoValor?null:false);
+dInput().addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('d-si').click();});
 
 /* ---------- eventos ---------- */
 document.getElementById('mes-atras').onclick=()=>{cursor.m--;if(cursor.m<0){cursor.m=11;cursor.a--;}pintar();};
@@ -597,14 +670,20 @@ document.getElementById('abrir-gasto').onclick=()=>{
   mostrar('form-gasto',true);
 };
 document.getElementById('g-cancelar').onclick=()=>mostrar('form-gasto',false);
+document.getElementById('g-reparto').addEventListener('change',e=>{
+  document.getElementById('g-pct-caja').classList.toggle('oculto',e.target.value!=='otro');
+});
 
 document.getElementById('f-guardar').onclick=async()=>{
   const nom=document.getElementById('f-nom').value.trim();
   const val=+document.getElementById('f-val').value;
   const dia=+document.getElementById('f-dia').value;
-  if(!nom||!val||!dia){ await preguntar('Falta información','Escribe concepto, valor y el día en que vence.','Entendido'); return; }
-  D.fijos.push({id:Date.now(),nom,val,dia:Math.min(31,Math.max(1,dia)),quien:document.getElementById('f-quien').value,pagos:{}});
+  const variable=document.getElementById('f-variable').checked;
+  const cuenta=!document.getElementById('f-recordatorio').checked;
+  if(!nom||!dia||(!val&&!variable)){ await preguntar('Falta información','Escribe el concepto, el día en que vence y un valor. Si el valor cambia cada mes, marca la casilla y lo registras al pagarlo.','Entendido'); return; }
+  D.fijos.push({id:Date.now(),nom,val:val||0,dia:Math.min(31,Math.max(1,dia)),quien:document.getElementById('f-quien').value,variable,cuenta,pagos:{}});
   ['f-nom','f-val','f-dia'].forEach(i=>document.getElementById(i).value='');
+  ['f-variable','f-recordatorio'].forEach(i=>document.getElementById(i).checked=false);
   mostrar('form-fijo',false); guardar();
 };
 
@@ -613,8 +692,12 @@ document.getElementById('g-guardar').onclick=async()=>{
   const val=+document.getElementById('g-val').value;
   const fecha=document.getElementById('g-fecha').value||hoy.toISOString().slice(0,10);
   if(!nom||!val){ await preguntar('Falta información','Escribe el concepto y el valor del gasto.','Entendido'); return; }
-  D.gastos.push({id:Date.now(),nom,val,fecha,quien:document.getElementById('g-quien').value});
-  ['g-nom','g-val'].forEach(i=>document.getElementById(i).value='');
+  const rep=document.getElementById('g-reparto').value;
+  let pctL = rep==='otro' ? Math.min(100,Math.max(0,+document.getElementById('g-pct').value||50)) : +rep;
+  D.gastos.push({id:Date.now(),nom,val,fecha,quien:document.getElementById('g-quien').value,pctL});
+  ['g-nom','g-val','g-pct'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('g-reparto').value='50';
+  document.getElementById('g-pct-caja').classList.add('oculto');
   mostrar('form-gasto',false); guardar();
 };
 
@@ -622,7 +705,25 @@ document.getElementById('lista-fijos').addEventListener('click',async e=>{
   const marca=e.target.closest('[data-fijo]');
   if(marca){
     const f=D.fijos.find(x=>x.id==marca.dataset.fijo), k=claveMes();
-    if(f.pagos[k]) delete f.pagos[k]; else f.pagos[k]=true;
+    if(f.pagos[k]){ delete f.pagos[k]; guardar(); return; }
+    if(f.variable){
+      const u=ultimoPago(f);
+      const v=await pedirValor('¿Cuánto llegó este mes?','Anota el valor de '+f.nom+' en '+MESES[cursor.m]+(u?'. El mes pasado fueron '+pesos(u.val)+'.':'.'),u?u.val:(f.val||''),'Marcar pagado');
+      if(v===null||v===false) return;
+      f.pagos[k]={val:v}; f.val=v;
+    } else {
+      f.pagos[k]={val:f.val};
+    }
+    guardar(); return;
+  }
+  const edita=e.target.closest('[data-valor]');
+  if(edita){
+    const f=D.fijos.find(x=>x.id==edita.dataset.valor), k=claveMes();
+    const actual=f.pagos[k]?f.pagos[k].val:(ultimoPago(f)?ultimoPago(f).val:f.val);
+    const v=await pedirValor('Valor de '+MESES[cursor.m],'Cuánto llegó este mes por '+f.nom+'.',actual,'Guardar');
+    if(v===null||v===false) return;
+    if(f.pagos[k]) f.pagos[k].val=v; else f.val=v;
+    if(!f.pagos[k]) f.val=v;
     guardar(); return;
   }
   const borra=e.target.closest('[data-borra-fijo]');
@@ -706,5 +807,8 @@ document.getElementById('lista-martin').addEventListener('click',e=>{
 
 cargar(); pintar();
 </script>
+</body>
+</html>
+
 </body>
 </html>
