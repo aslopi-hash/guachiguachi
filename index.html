@@ -103,6 +103,8 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}
 .viga-l{background:var(--verde)}
 .viga-v{background:var(--bronce)}
 .viga-medio{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--ink);left:50%}
+.desglose{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-2)}
+.desglose b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 .viga-pies{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--ink-2)}
 .viga-pies b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 .punto{display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:1px}
@@ -148,11 +150,15 @@ section{padding:30px 0;border-bottom:1px solid var(--line)}
 .chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
 .chip input{width:auto;padding:0;margin:0;accent-color:var(--ink)}
 .reparto{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--bronce)}
+.periodo{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronce)}
+.fila.dormida .nom{color:var(--ink-2)}
+.fila.dormida .val{color:var(--ink-3)}
 .recordatorio{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border:1px dashed var(--line);padding:2px 6px;border-radius:2px}
 .val.editable{cursor:pointer;border-bottom:1px dotted var(--ink-3)}
 .val.aprox{color:var(--ink-3)}
 .ultimo{color:var(--ink-3)}
-.dialogo input{margin-bottom:18px}
+.dialogo input{margin-bottom:14px}
+.dialogo .d-lab{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px;text-align:left}
 .vacio{font-size:13.5px;color:var(--ink-3);padding:14px 0;font-style:italic;font-family:var(--serif)}
 
 /* totales de sección */
@@ -296,6 +302,7 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
         <span class="viga-v" id="viga-v" style="width:50%"></span>
         <i class="viga-medio"></i>
       </div>
+      <div class="desglose oculto" id="desglose"></div>
       <div class="viga-pies">
         <div><span class="punto l"></span>Lorena puso <b id="pie-l">$0</b></div>
         <div>David puso <b id="pie-v">$0</b><span class="punto v" style="margin:0 0 0 6px"></span></div>
@@ -359,6 +366,16 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
         <div><label for="f-dia">Vence el día</label><input id="f-dia" type="number" min="1" max="31" placeholder="5"></div>
         <div><label for="f-quien">Lo paga</label><select id="f-quien"><option value="L">Lorena</option><option value="V">David</option></select></div>
       </div>
+      <div class="rej">
+        <div><label for="f-cada">Cada cuánto llega</label><select id="f-cada">
+          <option value="1">Todos los meses</option>
+          <option value="2">Cada 2 meses</option>
+          <option value="3">Cada 3 meses</option>
+          <option value="6">Cada 6 meses</option>
+          <option value="12">Una vez al año</option>
+        </select></div>
+        <div></div>
+      </div>
       <div class="chips">
         <label class="chip"><input type="checkbox" id="f-variable"> El valor cambia cada mes</label>
         <label class="chip"><input type="checkbox" id="f-recordatorio"> Solo recordatorio, no entra en la cuenta</label>
@@ -376,6 +393,11 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
     </div>
   </section>
 
+    <section id="bloque-saldos" class="oculto">
+      <div class="sec-cab"><h2>Pagos entre nosotros</h2></div>
+      <p class="sec-nota">Cuando uno le pasa plata al otro para quedar a mano.</p>
+      <div id="lista-saldos"></div>
+    </section>
   </div><!-- /vista-casa -->
 
   <div id="vista-martin" class="oculto">
@@ -440,7 +462,8 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
     <p>Los datos quedan guardados en este navegador. Descarga el respaldo si vas a cambiar de equipo.</p>
     <div style="display:flex;gap:10px">
       <button class="btn plano" id="btn-respaldo">Descargar respaldo</button>
-      <button class="btn plano" id="btn-saldar">Saldar cuentas</button>
+      <button class="btn plano" id="btn-saldar">Registrar pago</button>
+      <button class="btn plano" id="btn-borrar-todo">Eliminar datos</button>
     </div>
   </footer>
 </div>
@@ -454,7 +477,10 @@ footer p{margin:0;font-size:12px;color:var(--ink-3);max-width:56ch}
   <div class="dialogo" role="dialog" aria-modal="true">
     <h3 id="d-titulo"></h3>
     <p id="d-texto"></p>
+    <label id="d-lab1" class="d-lab oculto" for="d-input">Valor</label>
     <input id="d-input" type="number" inputmode="numeric" class="oculto">
+    <label id="d-lab2" class="d-lab oculto" for="d-fecha">Fecha en que se pagó</label>
+    <input id="d-fecha" type="date" class="oculto">
     <div class="pie">
       <button class="btn plano" id="d-no">Cancelar</button>
       <button class="btn" id="d-si">Confirmar</button>
@@ -486,7 +512,7 @@ const PEAJE=16000;
 const hoy=new Date();
 let cursor={a:hoy.getFullYear(),m:hoy.getMonth()};
 
-let D={fijos:[],gastos:[],martin:{movs:[]}};
+let D={fijos:[],gastos:[],saldos:[],martin:{movs:[]}};
 let vista='casa';
 
 /* ---------- almacenamiento ---------- */
@@ -541,7 +567,7 @@ function cargar(){
     fijos:[
       {id:1,nom:'Administración',val:285000,dia:5,quien:'L',variable:false,cuenta:true,pagos:{}},
       {id:2,nom:'Energía',val:132000,dia:12,quien:'V',variable:true,cuenta:true,pagos:{}},
-      {id:3,nom:'Agua y alcantarillado',val:74000,dia:14,quien:'L',variable:true,cuenta:true,pagos:{}},
+      {id:3,nom:'Agua y alcantarillado',val:148000,dia:14,quien:'L',variable:true,cuenta:true,cada:2,pagos:{}},
       {id:4,nom:'Gas',val:38000,dia:18,quien:'V',variable:true,cuenta:true,pagos:{}},
       {id:5,nom:'Internet y TV',val:119000,dia:20,quien:'L',variable:false,cuenta:true,pagos:{}},
       {id:6,nom:'Netflix',val:26900,dia:24,quien:'V',variable:false,cuenta:true,pagos:{}},
@@ -551,6 +577,7 @@ function cargar(){
       {id:11,nom:'Mercado del sábado',val:243000,fecha:isoDe(hoy,-4),quien:'L',pctL:50},
       {id:12,nom:'Cine y comida',val:96000,fecha:isoDe(hoy,-2),quien:'V',pctL:50}
     ],
+    saldos:[],
     martin:{movs:[
       {id:21,nom:'Aporte del mes',val:400000,fecha:isoDe(hoy,-12),tipo:'ingreso'},
       {id:22,nom:'Tanqueada',val:180000,fecha:isoDe(hoy,-9),tipo:'gasto'},
@@ -564,12 +591,14 @@ function migrar(){
   if(!D||typeof D!=='object') D={};
   if(!Array.isArray(D.fijos)) D.fijos=D.fijos?Object.values(D.fijos):[];
   if(!Array.isArray(D.gastos)) D.gastos=D.gastos?Object.values(D.gastos):[];
+  if(!Array.isArray(D.saldos)) D.saldos=D.saldos?Object.values(D.saldos):[];
   if(!D.martin) D.martin={movs:[]};
   if(!Array.isArray(D.martin.movs)) D.martin.movs=D.martin.movs?Object.values(D.martin.movs):[];
   (D.fijos||[]).forEach(f=>{
     if(!f.pagos||typeof f.pagos!=='object') f.pagos={};
     if(f.variable===undefined) f.variable=false;
     if(f.cuenta===undefined) f.cuenta=true;
+    if(!f.cada) f.cada=1;
     Object.keys(f.pagos||{}).forEach(k=>{ if(f.pagos[k]===true) f.pagos[k]={val:f.val}; });
   });
   (D.gastos||[]).forEach(g=>{ if(g.pctL===undefined) g.pctL=50; });
@@ -585,22 +614,55 @@ const esMesActual=()=>cursor.a===hoy.getFullYear()&&cursor.m===hoy.getMonth();
 function gastosDelMes(){const k=claveMes();return D.gastos.filter(g=>g.fecha.slice(0,7)===k);}
 
 /* ---------- cálculo ---------- */
-function cuentas(){
-  const k=claveMes();
-  let pagL=0,pagV=0,obligL=0,total=0,fijoL=0,fijoV=0;
+function balanceMes(k){
+  let pagL=0,obligL=0;
   D.fijos.forEach(f=>{
     const p=f.pagos[k];
     if(!p||f.cuenta===false) return;
-    const v=p.val||0;
-    total+=v; obligL+=v/2;
+    const v=p.val||0; obligL+=v/2;
+    if(f.quien==='L') pagL+=v;
+  });
+  D.gastos.filter(g=>g.fecha.slice(0,7)===k).forEach(g=>{
+    obligL+=g.val*((g.pctL===undefined?50:g.pctL)/100);
+    if(g.quien==='L') pagL+=g.val;
+  });
+  return obligL-pagL;
+}
+
+function ajusteSaldos(k){
+  return (D.saldos||[]).filter(x=>x.mes===k)
+    .reduce((a,x)=>a+(x.quien==='L'?-x.monto:x.monto),0);
+}
+
+function mesesConDatos(){
+  const set=new Set();
+  D.gastos.forEach(g=>set.add(g.fecha.slice(0,7)));
+  D.fijos.forEach(f=>Object.keys(f.pagos||{}).forEach(k=>set.add(k)));
+  (D.saldos||[]).forEach(x=>set.add(x.mes));
+  return [...set].sort();
+}
+
+function acumuladoHasta(kHasta){
+  return mesesConDatos().filter(k=>k<=kHasta)
+    .reduce((a,k)=>a+balanceMes(k)+ajusteSaldos(k),0);
+}
+
+function cuentas(){
+  const k=claveMes();
+  let pagL=0,pagV=0,fijoL=0,fijoV=0,gastoL=0,gastoV=0,total=0;
+  D.fijos.forEach(f=>{
+    const p=f.pagos[k];
+    if(!p||f.cuenta===false) return;
+    const v=p.val||0; total+=v;
     if(f.quien==='L'){pagL+=v;fijoL+=v;} else {pagV+=v;fijoV+=v;}
   });
-  let gastoL=0,gastoV=0;
   gastosDelMes().forEach(g=>{
-    total+=g.val; obligL+=g.val*((g.pctL===undefined?50:g.pctL)/100);
+    total+=g.val;
     if(g.quien==='L'){pagL+=g.val;gastoL+=g.val;} else {pagV+=g.val;gastoV+=g.val;}
   });
-  return {l:pagL,v:pagV,total,difL:obligL-pagL,fijoL,fijoV,gastoL,gastoV};
+  const difMes=balanceMes(k)+ajusteSaldos(k);
+  const difAcum=acumuladoHasta(k);
+  return {l:pagL,v:pagV,total,difL:difAcum,difMes,arrastre:difAcum-difMes,fijoL,fijoV,gastoL,gastoV};
 }
 
 function valorDelMes(f){
@@ -628,16 +690,18 @@ function pintar(){
   pintarGastos();
   pintarMartin();
   pintarResumen();
+  pintarSaldos();
 }
 
 function pintarBalanza(){
   const c=cuentas();
   const frase=document.getElementById('frase'), cifra=document.getElementById('cifra');
-  if(!c.total){
-    frase.innerHTML='Todavía no hay nada registrado en este mes.';
+  const hayAlgo=c.total||Math.abs(c.difL)>=500;
+  if(!hayAlgo){
+    frase.innerHTML='Todavía no hay nada pendiente.';
     cifra.textContent='—';
   }else if(Math.abs(c.difL)<500){
-    frase.innerHTML='Están <b>a mano</b>. Cada uno puso su mitad.';
+    frase.innerHTML='Están <b>a mano</b>. No se deben nada.';
     cifra.textContent=pesos(0);
   }else if(c.difL>0){
     frase.innerHTML='<b>Lorena</b> le debe a David';
@@ -651,14 +715,69 @@ function pintarBalanza(){
   document.getElementById('viga-v').style.width=(100-pl)+'%';
   document.getElementById('pie-l').textContent=pesos(c.l);
   document.getElementById('pie-v').textContent=pesos(c.v);
-  document.getElementById('fija-t').textContent=!c.total?'Sin movimientos':(Math.abs(c.difL)<500?'A mano':(c.difL>0?'Lorena debe':'David debe'));
-  document.getElementById('fija-c').textContent=c.total?pesos(Math.abs(c.difL)):'—';
+
+  const desglose=document.getElementById('desglose');
+  if(Math.abs(c.arrastre)>=500){
+    const parte=d=>Math.abs(d)<500?'<b>a mano</b>':`<b>${d>0?'Lorena debe':'David debe'} ${pesos(Math.abs(d))}</b>`;
+    desglose.classList.remove('oculto');
+    desglose.innerHTML=`<span>De ${MESES[cursor.m]}: ${parte(c.difMes)}</span>
+      <span>Viene de antes: ${parte(c.arrastre)}</span>`;
+  } else desglose.classList.add('oculto');
+
+  document.getElementById('fija-t').textContent=!hayAlgo?'Sin movimientos':(Math.abs(c.difL)<500?'A mano':(c.difL>0?'Lorena debe':'David debe'));
+  document.getElementById('fija-c').textContent=hayAlgo?pesos(Math.abs(c.difL)):'—';
+}
+
+function pintarSaldos(){
+  const lista=(D.saldos||[]).filter(x=>x.mes===claveMes());
+  const cont=document.getElementById('lista-saldos');
+  document.getElementById('bloque-saldos').classList.toggle('oculto',!lista.length);
+  cont.innerHTML=lista.map(x=>`<div class="fila">
+      <span></span>
+      <div><div class="nom">${x.quien==='L'?'Lorena le pagó a David':'David le pagó a Lorena'}</div><div class="det">${fechaCorta(x.fecha)}</div></div>
+      <span class="val">${pesos(x.monto)}</span>
+      <button class="quitar" data-borra-saldo="${x.id}" aria-label="Eliminar este pago">×</button>
+    </div>`).join('');
+}
+
+function mesesEntre(k1,k2){
+  return (+k2.slice(0,4)-+k1.slice(0,4))*12 + (+k2.slice(5,7)-+k1.slice(5,7));
+}
+function sumarMeses(k,n){
+  let a=+k.slice(0,4), m=+k.slice(5,7)-1+n;
+  a+=Math.floor(m/12); m=((m%12)+12)%12;
+  return a+'-'+String(m+1).padStart(2,'0');
+}
+function nombreMes(k){
+  return MESES[+k.slice(5,7)-1]+(k.slice(0,4)!==String(hoy.getFullYear())?' '+k.slice(0,4):'');
+}
+function tocaEn(f,k){
+  const cada=f.cada||1;
+  if(cada===1) return true;
+  const u=ultimoPago(f);
+  if(!u) return true;
+  return mesesEntre(u.k,k)>=cada;
+}
+function proximoDe(f){
+  const u=ultimoPago(f);
+  return u?sumarMeses(u.k,f.cada||1):null;
 }
 
 function estadoFijo(f){
   const k=claveMes();
   const p=f.pagos[k];
   if(p) return {clase:'ok',txt:p.cuando?('Pagado el '+fechaCorta(p.cuando)):'Pagado'};
+
+  if(!tocaEn(f,k)){
+    const prox=proximoDe(f);
+    return {clase:'',txt:'Al día · próximo en '+nombreMes(prox),dormido:true};
+  }
+
+  const cada=f.cada||1, u=ultimoPago(f);
+  if(cada>1 && u && mesesEntre(u.k,k)>cada){
+    return {clase:'vencido',txt:'Pendiente desde '+nombreMes(sumarMeses(u.k,cada))};
+  }
+
   if(!esMesActual()){
     const pasado=cursor.a<hoy.getFullYear()||(cursor.a===hoy.getFullYear()&&cursor.m<hoy.getMonth());
     return pasado?{clase:'vencido',txt:'Sin pagar'}:{clase:'',txt:'Vence el '+f.dia};
@@ -679,9 +798,10 @@ function pintarFijos(){
     const e=estadoFijo(f), pagado=!!f.pagos[k], vm=valorDelMes(f), u=ultimoPago(f);
     const detalles=[`<span class="estado ${e.clase}">${e.txt}</span>`];
     if(f.cuenta===false) detalles.push('<span class="recordatorio">solo recordatorio</span>');
+    if((f.cada||1)>1) detalles.push(`<span class="periodo">${f.cada===12?'anual':'cada '+f.cada+' meses'}</span>`);
     if(u&&!pagado) detalles.push(`<span class="ultimo">último: ${mesCorto(u.k)} · ${pesos(u.val)}${u.cuando?' · pagado el '+fechaCorta(u.cuando):''}</span>`);
     const persona=`<span class="solo-movil"> · <span class="det-${f.quien==='L'?'l':'v'}">${f.quien==='L'?'Lorena':'David'}</span></span>`;
-    return `<div class="fila ${pagado?'saldada':''}">
+    return `<div class="fila ${pagado?'saldada':''} ${e.dormido?'dormida':''}">
       <button class="marca-caja ${pagado?'on':''}" data-fijo="${f.id}" role="checkbox" aria-checked="${pagado}" aria-label="Marcar ${f.nom} como pagado">${TIC}</button>
       <div><div class="nom">${f.nom}</div><div class="det">${detalles.join(' · ')}${persona}</div></div>
       <span class="quien ${f.quien==='L'?'l':'v'}">${f.quien==='L'?'LORENA':'DAVID'}</span>
@@ -807,15 +927,38 @@ function pintarResumen(){
 let resolver=null,pidiendoValor=false;
 const dInput=()=>document.getElementById('d-input');
 function preguntar(titulo,texto,confirmar){
-  pidiendoValor=false; dInput().classList.add('oculto');
+  pidiendoValor=false;
+  ['d-input','d-fecha','d-lab1','d-lab2'].forEach(x=>document.getElementById(x).classList.add('oculto'));
   document.getElementById('d-titulo').textContent=titulo;
   document.getElementById('d-texto').textContent=texto;
   document.getElementById('d-si').textContent=confirmar||'Confirmar';
   document.getElementById('velo').classList.add('on');
   return new Promise(r=>{resolver=r;});
 }
+function ocultarCampos(){
+  ['d-input','d-fecha','d-lab1','d-lab2'].forEach(x=>document.getElementById(x).classList.add('oculto'));
+}
+function pedirPago(titulo,texto,opciones){
+  pidiendoValor='pago';
+  ocultarCampos();
+  if(opciones.pedirValor){
+    document.getElementById('d-lab1').classList.remove('oculto');
+    const i=dInput(); i.classList.remove('oculto'); i.value=opciones.valor||'';
+  }
+  document.getElementById('d-lab2').classList.remove('oculto');
+  const fe=document.getElementById('d-fecha');
+  fe.classList.remove('oculto'); fe.value=opciones.fecha||hoyISO();
+  document.getElementById('d-titulo').textContent=titulo;
+  document.getElementById('d-texto').textContent=texto;
+  document.getElementById('d-si').textContent=opciones.confirmar||'Guardar';
+  document.getElementById('velo').classList.add('on');
+  setTimeout(()=>{const c=opciones.pedirValor?dInput():fe;c.focus();if(opciones.pedirValor)c.select();},50);
+  return new Promise(r=>{resolver=r;});
+}
 function pedirValor(titulo,texto,inicial,confirmar){
   pidiendoValor=true;
+  ocultarCampos();
+  document.getElementById('d-lab1').classList.remove('oculto');
   const i=dInput(); i.classList.remove('oculto'); i.value=inicial||'';
   document.getElementById('d-titulo').textContent=titulo;
   document.getElementById('d-texto').textContent=texto;
@@ -825,7 +968,10 @@ function pedirValor(titulo,texto,inicial,confirmar){
   return new Promise(r=>{resolver=r;});
 }
 function cerrarDialogo(v){document.getElementById('velo').classList.remove('on');resolver&&resolver(v);}
-document.getElementById('d-si').onclick=()=>cerrarDialogo(pidiendoValor?(+dInput().value||0):true);
+document.getElementById('d-si').onclick=()=>{
+  if(pidiendoValor==='pago') return cerrarDialogo({val:+dInput().value||0,fecha:document.getElementById('d-fecha').value||hoyISO()});
+  cerrarDialogo(pidiendoValor?(+dInput().value||0):true);
+};
 document.getElementById('d-no').onclick=()=>cerrarDialogo(pidiendoValor?null:false);
 dInput().addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('d-si').click();});
 
@@ -852,9 +998,11 @@ document.getElementById('f-guardar').onclick=async()=>{
   const variable=document.getElementById('f-variable').checked;
   const cuenta=!document.getElementById('f-recordatorio').checked;
   if(!nom||!dia||(!val&&!variable)){ await preguntar('Falta información','Escribe el concepto, el día en que vence y un valor. Si el valor cambia cada mes, marca la casilla y lo registras al pagarlo.','Entendido'); return; }
-  D.fijos.push({id:Date.now(),nom,val:val||0,dia:Math.min(31,Math.max(1,dia)),quien:document.getElementById('f-quien').value,variable,cuenta,pagos:{}});
+  const cada=+document.getElementById('f-cada').value||1;
+  D.fijos.push({id:Date.now(),nom,val:val||0,dia:Math.min(31,Math.max(1,dia)),quien:document.getElementById('f-quien').value,variable,cuenta,cada,pagos:{}});
   ['f-nom','f-val','f-dia'].forEach(i=>document.getElementById(i).value='');
   ['f-variable','f-recordatorio'].forEach(i=>document.getElementById(i).checked=false);
+  document.getElementById('f-cada').value='1';
   mostrar('form-fijo',false); guardar();
 };
 
@@ -877,11 +1025,16 @@ document.getElementById('lista-fijos').addEventListener('click',async e=>{
   if(marca){
     const f=D.fijos.find(x=>x.id==marca.dataset.fijo), k=claveMes();
     if(f.pagos[k]){ delete f.pagos[k]; guardar(); return; }
-    if(f.variable){
+    if(f.variable||(f.cada||1)>1){
       const u=ultimoPago(f);
-      const v=await pedirValor('¿Cuánto llegó este mes?','Anota el valor de '+f.nom+' en '+MESES[cursor.m]+(u?'. El mes pasado fueron '+pesos(u.val)+'.':'.'),u?u.val:(f.val||''),'Marcar pagado');
-      if(v===null||v===false) return;
-      f.pagos[k]={val:v,cuando:hoyISO()}; f.val=v;
+      const nota=(f.variable&&u)?'El pago anterior fue de '+pesos(u.val)+'. ':'';
+      const r=await pedirPago('Registrar pago de '+f.nom,
+        nota+'Si lo pagaste otro día, corrige la fecha para que el próximo aviso salga bien.',
+        {pedirValor:f.variable, valor:u?u.val:(f.val||''), confirmar:'Marcar pagado'});
+      if(!r) return;
+      const v=f.variable?r.val:f.val;
+      if(f.variable&&!v) return;
+      f.pagos[k]={val:v,cuando:r.fecha}; if(f.variable) f.val=v;
     } else {
       f.pagos[k]={val:f.val,cuando:hoyISO()};
     }
@@ -916,14 +1069,34 @@ document.getElementById('lista-gastos').addEventListener('click',async e=>{
 
 document.getElementById('btn-saldar').onclick=async()=>{
   const c=cuentas();
-  const texto=c.total?'Se borran los gastos de '+MESES[cursor.m]+' y se desmarcan los fijos de ese mes. El historial de otros meses queda igual.':'No hay nada registrado en este mes.';
-  if(await preguntar('Saldar '+MESES[cursor.m],texto,'Saldar')){
-    const k=claveMes();
-    D.gastos=D.gastos.filter(g=>g.fecha.slice(0,7)!==k);
-    D.fijos.forEach(f=>delete f.pagos[k]);
-    guardar();
+  if(Math.abs(c.difL)<500){
+    await preguntar('Ya están a mano','No hay ninguna deuda pendiente entre ustedes.','Entendido');
+    return;
   }
+  const debe=c.difL>0?'L':'V';
+  const monto=Math.round(Math.abs(c.difL));
+  const quienTxt=debe==='L'?'Lorena le paga a David':'David le paga a Lorena';
+  const v=await pedirValor('Registrar pago',quienTxt+'. Deja el monto completo para quedar en cero, o escribe menos si fue un abono.',monto,'Registrar');
+  if(v===null||v===false||!v) return;
+  D.saldos.push({id:Date.now(),mes:claveMes(),monto:v,quien:debe,fecha:hoyISO()});
+  guardar();
 };
+
+document.getElementById('btn-borrar-todo').onclick=async()=>{
+  if(!await preguntar('¿Eliminar todos los datos?','Se borran los gastos, los fijos, los pagos entre ustedes y la cuenta de Martin, de todos los meses. Si están sincronizados, también se borra para David. No se puede deshacer.','Sí, eliminar todo')) return;
+  if(!await preguntar('Confirma otra vez','Esta es la última advertencia: se pierde todo el historial.','Eliminar definitivamente')) return;
+  D={fijos:[],gastos:[],saldos:[],martin:{movs:[]}};
+  guardar();
+};
+
+document.getElementById('lista-saldos').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-borra-saldo]');
+  if(!b) return;
+  const x=D.saldos.find(y=>y.id==b.dataset.borraSaldo);
+  if(!await preguntar('¿Borrar este pago?','Se elimina el pago de '+pesos(x.monto)+' y la deuda vuelve a aparecer.','Sí, borrar')) return;
+  D.saldos=D.saldos.filter(y=>y.id!=b.dataset.borraSaldo);
+  guardar();
+});
 
 document.getElementById('btn-respaldo').onclick=()=>{
   const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
@@ -944,6 +1117,7 @@ document.querySelectorAll('.pestanas button').forEach(b=>{
     document.querySelector('.mes-nav').classList.toggle('oculto',vista!=='casa');
     document.querySelector('.fija').style.visibility=vista==='casa'?'visible':'hidden';
     document.getElementById('btn-saldar').classList.toggle('oculto',vista!=='casa');
+    document.getElementById('btn-borrar-todo').classList.toggle('oculto',vista!=='casa');
     window.scrollTo({top:0,behavior:'smooth'});
   };
 });
@@ -990,5 +1164,6 @@ cargar(); migrar(); pintar(); iniciarNube();
 </script>
 </body>
 </html>
+
 
 
